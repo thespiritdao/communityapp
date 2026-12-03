@@ -9,6 +9,7 @@ import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/h
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EventReachFields } from './EventReachFields';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
@@ -54,6 +55,8 @@ interface EventFormData {
   organizing_pod_id: string;
   fund_recipient_pod_id: string;
   required_tokens: string[]; // Array of token IDs required for event access
+  tags: string[];
+  is_public: boolean;
 }
 
 export const SimplifiedEventCreationForm: React.FC<
@@ -101,6 +104,8 @@ export const SimplifiedEventCreationForm: React.FC<
       organizing_pod_id: '',
       fund_recipient_pod_id: '',
       required_tokens: [], // Default to no required tokens
+      tags: [],
+      is_public: false,
     };
   });
 
@@ -498,6 +503,8 @@ export const SimplifiedEventCreationForm: React.FC<
           event_metadata: JSON.stringify(eventMetadata), // Store metadata as JSON
           registration_contract_address: process.env.NEXT_PUBLIC_EVENT_MANAGER, // Contract address
           completion_contract_address: process.env.NEXT_PUBLIC_EVENT_MANAGER, // Same contract handles both
+          tags: formData.tags,
+          is_public: formData.is_public,
           agendas: [],
         };
 
@@ -765,6 +772,13 @@ export const SimplifiedEventCreationForm: React.FC<
               required={true}
             />
           </div>
+
+          <EventReachFields
+            tags={formData.tags}
+            isPublic={formData.is_public}
+            onTagsChange={(tags) => handleInputChange('tags', tags)}
+            onPublicChange={(isPublic) => handleInputChange('is_public', isPublic)}
+          />
 
           {/* Date Selection */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

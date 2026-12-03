@@ -39,6 +39,10 @@ export interface Event {
   event_image_url?: string;
   event_metadata?: Record<string, any>;
 
+  // Reach: topic labels, and whether the organiser listed it on the public website
+  tags?: string[];
+  is_public?: boolean;
+
   created_at: string;
   updated_at: string;
 }
@@ -172,6 +176,8 @@ export interface CreateEventForm {
   qr_code_data?: string; // QR code data for check-in
   registration_contract_address?: string; // Contract address for registrations
   completion_contract_address?: string; // Contract address for completions
+  tags?: string[];
+  is_public?: boolean;
   agendas: CreateAgendaForm[];
 }
 

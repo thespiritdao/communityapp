@@ -35,6 +35,7 @@ import { usePods, useEventAccess } from '../hooks/useEventTokenGating';
 import { EventService } from '../lib/supabase';
 import type { Event, CreateAgendaForm } from '../types/event';
 import { EventImageUpload } from './EventImageUpload';
+import { EventReachFields } from './EventReachFields';
 import { EventManagerAssignment } from './EventManagerAssignment';
 
 interface EventEditFormProps {
@@ -90,6 +91,8 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({ eventId }) => {
         fund_recipient_pod_id: event.fund_recipient_pod_id,
         fund_recipient_type: event.fund_recipient_type,
         event_image_url: event.event_image_url,
+        tags: event.tags ?? [],
+        is_public: event.is_public ?? false,
       });
     }
   }, [event]);
@@ -344,6 +347,13 @@ export const EventEditForm: React.FC<EventEditFormProps> = ({ eventId }) => {
                   rows={4}
                 />
               </div>
+
+              <EventReachFields
+                tags={formData.tags ?? []}
+                isPublic={formData.is_public ?? false}
+                onTagsChange={(tags) => handleInputChange('tags', tags)}
+                onPublicChange={(isPublic) => handleInputChange('is_public', isPublic)}
+              />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>

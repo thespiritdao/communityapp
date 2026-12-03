@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { EventList } from '@/features/events/components/EventList';
 import { PersonalCalendar } from '@/features/events/components/PersonalCalendar';
+import { AttendedEvents } from '@/features/events/components/AttendedEvents';
 import { useEventManagementAccess } from '@/features/events/hooks/useEventTokenGating';
 import { useEventStats } from '@/features/events/hooks/useEventStats';
 import { Card, CardContent } from '@/components/ui/card';
@@ -20,7 +21,7 @@ export default function EventsPage() {
     error: statsError,
   } = useEventStats();
   const [activeTab, setActiveTab] = useState<
-    'all' | 'my-events' | 'past' | 'my-calendar'
+    'all' | 'my-events' | 'attended' | 'past' | 'my-calendar'
   >('my-events');
 
   return (
@@ -105,6 +106,13 @@ export default function EventsPage() {
                   My Events
                 </Button>
                 <Button
+                  variant={activeTab === 'attended' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setActiveTab('attended')}
+                >
+                  Attended
+                </Button>
+                <Button
                   variant={activeTab === 'all' ? 'default' : 'ghost'}
                   size="sm"
                   onClick={() => setActiveTab('all')}
@@ -159,6 +167,12 @@ export default function EventsPage() {
               title=""
               emptyMessage="You haven't registered for any events yet."
             />
+          )}
+
+          {activeTab === 'attended' && (
+            <div key="attended">
+              <AttendedEvents />
+            </div>
           )}
 
           {activeTab === 'all' && (

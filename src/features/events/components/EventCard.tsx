@@ -229,6 +229,16 @@ export const EventCard: React.FC<EventCardProps> = ({
           {event.description}
         </p>
 
+        {event.tags && event.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-3">
+            {event.tags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="font-normal">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
+
         <div className="space-y-2">
           {event.location && (
             <div className="flex items-center text-sm text-gray-600">
