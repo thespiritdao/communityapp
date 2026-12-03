@@ -141,8 +141,8 @@
     "@types/react-dom": "^18",
     "@types/react-mentions": "^4.4.1",
     "@types/web-push": "^3.6.4",
-    "@vitest/coverage-v8": "^2.0.5",
-    "@vitest/ui": "^2.0.5",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/ui": "^4.1.12",
     "autoprefixer": "^10.4.19",
     "dotenv": "^16.6.1",
     "hardhat": "^2.23.0",
@@ -151,9 +151,53 @@
     "ts-node": "^10.9.2",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
-    "vitest": "^2.0.5"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "axios": "^1.20.0"
+    "axios": "^1.20.0",
+    "tar": "^8.1.1",
+    "@babel/runtime": "^7.29.7",
+    "cookie": "^0.7.2",
+    "lodash": "^4.18.1",
+    "postcss": "^8.5.28",
+    "serialize-javascript": "^7.1.4",
+    "tmp": "^0.2.7",
+    "jayson": {
+      ".": "^5.1.0",
+      "ws": "^7.5.10"
+    },
+    "@walletconnect/ethereum-provider": "2.26.1",
+    "@metamask/utils": {
+      "uuid": "^11.1.1"
+    },
+    "@metamask/sdk": {
+      "uuid": "^11.1.1"
+    },
+    "@metamask/sdk-communication-layer": {
+      "uuid": "^11.1.1"
+    },
+    "cross-spawn": "^7.1.0",
+    "ethjs-unit": {
+      "bn.js": "^4.12.5"
+    },
+    "number-to-bn": {
+      "bn.js": "^4.12.5"
+    },
+    "@types/minimatch": {
+      "minimatch": "^11.0.8"
+    },
+    "mocha@^11": {
+      "minimatch": "^11.0.8",
+      "glob": "^14.0.6",
+      "diff": "^8.0.3"
+    },
+    "ws": "^8.23.1",
+    "hardhat": {
+      "ws": "^7.5.10"
+    },
+    "@walletconnect/jsonrpc-ws-connection": {
+      "ws": "^7.5.10"
+    }
   }
 }
