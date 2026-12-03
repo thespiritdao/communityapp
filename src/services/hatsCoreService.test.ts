@@ -5,19 +5,24 @@ import { HatsCoreService, getHatsCoreService } from './hatsCoreService';
 
 // Mock the Hats SDK modules
 vi.mock('@hatsprotocol/sdk-v1-core', () => ({
-  HatsClient: vi.fn().mockImplementation(() => ({
-    createHat: vi.fn(),
-    isWearerOfHat: vi.fn(),
-    isActive: vi.fn(),
-  })),
+  // Called with `new`, so this must be a regular function, not an arrow.
+  HatsClient: vi.fn().mockImplementation(function () {
+    return {
+      createHat: vi.fn(),
+      isWearerOfHat: vi.fn(),
+      isActive: vi.fn(),
+    };
+  }),
 }));
 
 vi.mock('@hatsprotocol/sdk-v1-subgraph', () => ({
-  HatsSubgraphClient: vi.fn().mockImplementation(() => ({
-    getHat: vi.fn(),
-    getWearer: vi.fn(),
-    getTree: vi.fn(),
-  })),
+  HatsSubgraphClient: vi.fn().mockImplementation(function () {
+    return {
+      getHat: vi.fn(),
+      getWearer: vi.fn(),
+      getTree: vi.fn(),
+    };
+  }),
 }));
 
 describe('HatsCoreService', () => {
