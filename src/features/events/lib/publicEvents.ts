@@ -68,6 +68,32 @@ function truncate(text: string, max: number): string {
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
 }
 
+// Web addresses and bare domains with a path (meeting links such as
+// meet.google.com/abc-defg-hij or zoom.us/j/123). Plain place names never match.
+const LINK_PATTERN = /\bhttps?:\/\/\S+|\bwww\.\S+|\b[\w-]+(\.[\w-]+)+\/\S*/gi;
+
+/**
+ * The location as shown to the public. Members-only meeting links are removed,
+ * so an online event reads "Online" instead of exposing the link.
+ */
+export function publicLocation(location: string | null | undefined): string | null {
+  const raw = (location ?? '').trim();
+  if (!raw) {
+    return null;
+  }
+  if (!LINK_PATTERN.test(raw)) {
+    return raw;
+  }
+  LINK_PATTERN.lastIndex = 0;
+  const rest = raw
+    .replace(LINK_PATTERN, ' ')
+    .replace(/\s*([·|,;:–—-])\s*(?=[·|,;:–—-]|$)/g, '')
+    .replace(/^[\s·|,;:–—-]+|[\s·|,;:–—-]+$/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return rest ? `${rest} (online)` : 'Online';
+}
+
 export function toPublicEvent(
   row: PublicEventRow,
   podNames: Record<string, string>,
@@ -79,7 +105,7 @@ export function toPublicEvent(
     description: truncate((row.description ?? '').trim(), PUBLIC_DESCRIPTION_LENGTH),
     starts_at: row.event_date,
     ends_at: row.event_end_date,
-    location: row.location || null,
+    location: publicLocation(row.location),
     image_url: row.event_image_url || null,
     tags: row.tags ?? [],
     host: row.organizing_pod_id ? (podNames[row.organizing_pod_id] ?? null) : null,

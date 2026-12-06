@@ -18,6 +18,7 @@ Events are community gatherings with blockchain-based registration:
 - No special requirements
 - Visible in main calendar
 - Examples: Town halls, social mixers
+- Not the same as listing on the website: an event only appears on spiritdao.org if its organiser ticks *List on the public website* (see *Events on spiritdao.org* below)
 
 ### Pod Events
 - Restricted to pod members
@@ -192,6 +193,14 @@ Click any event to see:
 - May be marked no-show
 - Can explain if issue occurred
 
+### Your Attendance History
+1. Go to **Events** page
+2. Open the **Attended** tab
+3. See every event you were checked in to, newest first
+4. The summary at the top shows how many you've attended, and the tags you show up for most often
+
+Only events where you were checked in appear here. Registering alone doesn't count.
+
 ---
 
 ## Creating Events
@@ -243,6 +252,20 @@ Click any event to see:
 - Leave blank for unlimited
 - First-come-first-served
 - Can increase later if needed
+
+**Tags:**
+- Up to 6 short topic labels, separated by commas
+- Example: `philosophy, workshop, online`
+- Shown on the event card and on the website
+- Help members find events like the ones they already attend
+
+**List on the public website:**
+- Off by default: events are visible to members only
+- Tick it to show the event in **What's happening** on [spiritdao.org](https://spiritdao.org) and in the public calendar feed
+- Shares the title, description, date and time, location, image, tags, host pod, and whether it's free or members only
+- Registration still happens in the app
+- Meeting links in the Location field are never shown on the website: a location like `https://meet.google.com/...` appears as **Online**. Members see the full location in the app
+- The description is shown as written, so keep private links out of it
 
 ![Create an event: title, date, location, capacity, price.](https://app.spiritdao.org/images/docs/events/05-create-event.png)
 
@@ -466,11 +489,32 @@ Click any event to see:
 - By event type
 
 ### Subscribe to Calendar
+
+**Your events (private):**
 1. Click "Subscribe" button
 2. Copy calendar URL
 3. Add to Google Calendar/iCal
 4. Auto-syncs new events
 5. Updates in your calendar app
+
+This link is personal to you. Don't share it.
+
+**SpiritDAO public events (anyone):**
+- Subscribe to `https://app.spiritdao.org/api/public/events.ics`
+- Or click **Subscribe to calendar** on the spiritdao.org homepage
+- Includes only events their organisers listed on the public website
+
+---
+
+## Events on spiritdao.org
+
+The **What's happening** section on the [spiritdao.org](https://spiritdao.org) homepage shows two things side by side:
+- **Upcoming events**: up to six events whose organisers ticked *List on the public website*. Each card links to the event in the app, where people register.
+- **From the newsletter**: the three most recent issues of the SpiritDAO newsletter on [Paragraph](https://paragraph.com/@spiritdao).
+
+Both update on their own. A newly listed event or a newly published newsletter issue appears within about 20 minutes, with nothing to add by hand. If either column has nothing to show, it's hidden, and if neither does, the section doesn't appear.
+
+![What's happening on the spiritdao.org homepage.](https://app.spiritdao.org/images/docs/events/08-website-whats-happening.png)
 
 ---
 
