@@ -43,6 +43,19 @@ describe('toPublicEvent', () => {
     expect(event.members_only).toBe(false);
   });
 
+  it('never exposes meeting links in the location', () => {
+    const at = (location: string | null) =>
+      toPublicEvent({ ...row, location }, {}, 'https://app.example').location;
+    expect(at('https://meet.google.com/twa-ghig-qxp')).toBe('Online');
+    expect(at('meet.google.com/twa-ghig-qxp')).toBe('Online');
+    expect(at('Zoom: https://us02web.zoom.us/j/123?pwd=abc')).toBe('Zoom (online)');
+    expect(at('Main Hall, 12 Oak St. or www.example.org/live')).toBe('Main Hall, 12 Oak St. or (online)');
+    expect(at('Virtual — In-App Conference Room')).toBe('Virtual — In-App Conference Room');
+    expect(at('St. Mark’s Church, 3rd Ave.')).toBe('St. Mark’s Church, 3rd Ave.');
+    expect(at('   ')).toBeNull();
+    expect(at(null)).toBeNull();
+  });
+
   it('flags gated and paid events and shortens long descriptions', () => {
     const event = toPublicEvent(
       { ...row, price_token: 'SELF', required_tokens: ['0xabc'], description: 'word '.repeat(400) },
