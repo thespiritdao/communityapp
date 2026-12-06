@@ -1506,6 +1506,49 @@ export class EventService {
     return data || [];
   }
 
+  /**
+   * Every wallet address that belongs to the signed-in member: the given
+   * address plus the member's user_wallets rows (RLS returns only their own).
+   * CDP makes one wallet per device and a registration is stored under the
+   * wallet of the device it was made on, so a read keyed on this device's
+   * wallet alone misses registrations made on another device. Falls back to
+   * the given address alone if the lookup fails.
+   */
+  static async getMyWalletAddresses(...addresses: (string | null | undefined)[]): Promise<string[]> {
+    const all = new Set<string>();
+    for (const a of addresses) {
+      if (a) all.add(a.toLowerCase());
+    }
+    try {
+      const { data, error } = await supabase
+        .from('user_wallets')
+        .select('wallet_address');
+      if (error) throw error;
+      for (const row of data || []) {
+        if (row?.wallet_address) all.add(String(row.wallet_address).toLowerCase());
+      }
+    } catch (err) {
+      console.warn('Could not read linked wallets; using this device only:', err);
+    }
+    return Array.from(all);
+  }
+
+  /** The member's registrations across all of their linked wallets. */
+  static async getMyRegistrations(
+    ...addresses: (string | null | undefined)[]
+  ): Promise<EventRegistration[]> {
+    const wallets = await this.getMyWalletAddresses(...addresses);
+    if (wallets.length === 0) return [];
+    const { data, error } = await supabase
+      .from('event_registrations')
+      .select('*')
+      .in('user_address', wallets)
+      .order('registered_at', { ascending: false });
+
+    if (error) throw error;
+    return data || [];
+  }
+
   // Helper method to ensure user is authenticated with Supabase
   private static async ensureAuthenticated(): Promise<void> {
     const session = await getCurrentSession();

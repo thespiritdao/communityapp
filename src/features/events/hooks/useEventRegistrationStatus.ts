@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useEvmAddress } from '@coinbase/cdp-hooks';
 import { useUserWallet } from '@/hooks/useUserWallet';
 import { EventService } from '../lib/supabase';
 import type { EventRegistration } from '../types/event';
+
+const isActive = (reg: EventRegistration) =>
+  ['registered', 'checked_in', 'completed'].includes(
+    reg.registration_status || '',
+  );
 
 export function useEventRegistrationStatus(eventId: string | null) {
   const address = useUserWallet();
@@ -57,6 +63,8 @@ export function useBatchEventRegistrationStatus(
   refreshKey = 0,
 ) {
   const address = useUserWallet();
+  // This device's wallet: registrations are written under it.
+  const { evmAddress: deviceAddress } = useEvmAddress();
   const [registrations, setRegistrations] = useState<
     Record<string, EventRegistration>
   >({});
@@ -78,13 +86,22 @@ export function useBatchEventRegistrationStatus(
       setLoading(true);
       setError(null);
 
-      // Batch fetch all registrations for this user
-      const allRegistrations = await EventService.getUserRegistrations(address);
+      // Batch fetch all registrations for this member, across every wallet
+      // linked to the account (a registration is stored under the wallet of
+      // the device it was made on).
+      const allRegistrations = await EventService.getMyRegistrations(
+        address,
+        deviceAddress,
+      );
 
-      // Create a map of event_id -> registration for the requested events
+      // Create a map of event_id -> registration for the requested events.
+      // If the member has more than one row for an event (two devices), an
+      // active registration wins over a cancelled one.
       const registrationMap: Record<string, EventRegistration> = {};
       allRegistrations.forEach((reg) => {
-        if (eventIds.includes(reg.event_id)) {
+        if (!eventIds.includes(reg.event_id)) return;
+        const current = registrationMap[reg.event_id];
+        if (!current || (isActive(reg) && !isActive(current))) {
           registrationMap[reg.event_id] = reg;
         }
       });
@@ -98,7 +115,7 @@ export function useBatchEventRegistrationStatus(
     } finally {
       setLoading(false);
     }
-  }, [address, stableEventIds, refreshKey]); // Include refreshKey to trigger refetch
+  }, [address, deviceAddress, stableEventIds, refreshKey]); // Include refreshKey to trigger refetch
 
   useEffect(() => {
     fetchRegistrations();

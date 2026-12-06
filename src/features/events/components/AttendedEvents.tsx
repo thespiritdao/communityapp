@@ -8,6 +8,7 @@ import { Calendar, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { supabase } from '@/lib/supabase';
+import { EventService } from '../lib/supabase';
 import { type AttendedEvent, summarizeAttendance } from '../lib/attendance';
 
 /**
@@ -28,10 +29,13 @@ export const AttendedEvents: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
+        // Every wallet linked to the member: a registration is stored under
+        // the wallet of the device it was made on.
+        const wallets = await EventService.getMyWalletAddresses(address);
         const { data: registrations, error: regError } = await supabase
           .from('event_registrations')
           .select('event_id, checked_in_at, completed_at')
-          .eq('user_address', address.toLowerCase())
+          .in('user_address', wallets)
           .in('registration_status', ['checked_in', 'completed']);
         if (regError) { throw regError; }
 

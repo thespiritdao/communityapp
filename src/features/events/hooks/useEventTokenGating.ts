@@ -290,8 +290,14 @@ export function useTokenGatedEvents(userAddress?: string) {
     // Events showed 0 for everyone even though their registrations loaded.
 
     const loadMine = async () => {
+      // For the signed-in member, read registrations under every wallet linked
+      // to the account: a registration is stored under the wallet of the
+      // device it was made on, so reading this device's wallet alone left
+      // My Events empty for a member who registered from another device.
       const userRegistrations =
-        await EventService.getUserRegistrations(effectiveAddress);
+        address === effectiveAddress
+          ? await EventService.getMyRegistrations(effectiveAddress)
+          : await EventService.getUserRegistrations(effectiveAddress);
       const registeredEventIds = new Set(
         userRegistrations.map((reg) => reg.event_id),
       );

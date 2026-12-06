@@ -454,7 +454,9 @@ export const EventList: React.FC<EventListProps> = ({
             <p className="text-gray-600 mb-6">
               {searchTerm
                 ? 'Try adjusting your search terms or filters.'
-                : showTokenGating
+                : showOnlyUserEvents
+                  ? 'Upcoming events you register for will show here. Browse All Events to find one.'
+                  : showTokenGating
                   ? 'You may need specific tokens to view available events.'
                   : 'Check back later for new events.'}
             </p>
