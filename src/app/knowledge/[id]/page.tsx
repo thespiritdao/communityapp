@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye } from 'lucide-react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import toast from 'react-hot-toast';
 import { ContentDisplay } from '@/features/knowledge/components/ContentDisplay';
 import { claimCourseAccreditation, courseDisplayName } from '@/features/knowledge/lib/courseProgress';
@@ -17,7 +17,9 @@ interface PageProps {
 
 export default function KnowledgeItemPage({ params }: PageProps) {
   const router = useRouter();
-  const { evmAddress: userAddress } = useEvmAddress();
+  // Identity read: progress rows are keyed to the account's wallet (RLS checks
+  // the JWT's wallet_address), not this device's CDP signing wallet.
+  const userAddress = useUserWallet();
   const [item, setItem] = useState<KnowledgeItem | null>(null);
   const [category, setCategory] = useState<KnowledgeCategory | null>(null);
   const [loading, setLoading] = useState(true);
