@@ -215,7 +215,7 @@ const nextConfig = {
                 https://ui-avatars.com;
               style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
               font-src 'self' https://fonts.gstatic.com;
-              media-src 'self' ${cspHosts(FILES_ORIGIN)};
+              media-src 'self' blob: ${cspHosts(FILES_ORIGIN, SUPABASE_ORIGIN)};
               frame-src 'self'
                 https://*.coinbase.com
                 https://keys.coinbase.com
