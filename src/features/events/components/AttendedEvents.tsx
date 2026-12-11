@@ -3,7 +3,7 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Calendar, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,7 +16,8 @@ import { type AttendedEvent, summarizeAttendance } from '../lib/attendance';
  * first. Reads only the member's own registrations.
  */
 export const AttendedEvents: React.FC = () => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const [events, setEvents] = useState<AttendedEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
