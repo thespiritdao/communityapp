@@ -1,6 +1,7 @@
 // src/features/knowledge/components/ContentDisplay.tsx
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { VideoPlayer } from './VideoPlayer';
 import type { KnowledgeItem } from '../types';
 import { sanitizeHtml, safeHref } from '@/lib/sanitizeHtml';
@@ -9,12 +10,38 @@ interface ContentDisplayProps {
   item: KnowledgeItem;
   onProgressUpdate?: (progressSeconds: number, completed: boolean) => void;
   loadSavedProgress?: () => Promise<number>;
+  /**
+   * Called once when a reader finishes a text or document item: text counts
+   * when its end scrolls into view, a document when it is opened.
+   */
+  onComplete?: () => void;
+}
+
+/** Fires `onReached` the first time the element scrolls into view. */
+function EndOfContent({ onReached }: { onReached?: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const fired = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !onReached) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!fired.current && entries.some((e) => e.isIntersecting)) {
+        fired.current = true;
+        onReached();
+        observer.disconnect();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [onReached]);
+  return <div ref={ref} aria-hidden="true" style={{ height: 1 }} />;
 }
 
 export const ContentDisplay: React.FC<ContentDisplayProps> = ({
   item,
   onProgressUpdate,
   loadSavedProgress,
+  onComplete,
 }) => {
   switch (item.content_type) {
     case 'video':
@@ -72,6 +99,7 @@ export const ContentDisplay: React.FC<ContentDisplayProps> = ({
                   {item.content_text}
                 </pre>
               )}
+              <EndOfContent onReached={onComplete} />
             </div>
           ) : safeHref(item.content_url) ? (
             <div style={{ textAlign: 'center' }}>
@@ -88,6 +116,7 @@ export const ContentDisplay: React.FC<ContentDisplayProps> = ({
                 href={safeHref(item.content_url)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => onComplete?.()}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',

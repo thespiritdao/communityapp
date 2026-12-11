@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   getPollResults,
   votePoll,
@@ -20,7 +20,7 @@ interface PollDisplayProps {
 }
 
 export function PollDisplay({ pollId, onVoteComplete }: PollDisplayProps) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const [results, setResults] = useState<PollResults | null>(null);
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);

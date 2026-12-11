@@ -2,7 +2,8 @@
 
 import type React from 'react';
 import { useState } from 'react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet, useSigningWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,11 @@ export const PodDeletionManager: React.FC<PodDeletionManagerProps> = ({
   onPodDeleted,
   className = '',
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Hybrid. address (identity) answers "may I delete" and attributes the DB
+  // deletion. signerAddress (this device) becomes the hat toggle in the
+  // deactivation calls, which must match the account that sends them.
+  const address = useUserWallet();
+  const { addressOriginal: signerAddress } = useSigningWallet();
   const publicClient = usePublicClient();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
@@ -82,12 +87,12 @@ export const PodDeletionManager: React.FC<PodDeletionManagerProps> = ({
 
   // Prepare Hat deactivation transactions for OnchainKit
   const prepareHatDeactivationTransactions = async () => {
-    if (!address || !publicClient) return null;
+    if (!signerAddress || !publicClient) return null;
 
     setDeletionStep('preparing');
     return await PodDeletionService.prepareHatDeactivationTransactions(
       pod,
-      address,
+      signerAddress,
       publicClient,
     );
   };

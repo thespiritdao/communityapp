@@ -5,6 +5,7 @@ import type React from 'react';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useEvmAddress, useCurrentUser, useSignEvmMessage } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -63,7 +64,10 @@ export const SimplifiedEventCreationForm: React.FC<
   SimplifiedEventCreationFormProps
 > = ({ onSuccess, onCancel }) => {
   const router = useRouter();
+  // Device wallet: signs the auth nonce and is the on-chain fallback fund
+  // recipient below. Identity (created_by / manager) uses userWallet.
   const { evmAddress: address } = useEvmAddress();
+  const userWallet = useUserWallet();
   const authContext = useAuthContext();
   const {
     createEvent,
@@ -474,7 +478,7 @@ export const SimplifiedEventCreationForm: React.FC<
           title: formData.title,
           description: formData.description,
           location: formData.location,
-          created_by: address,
+          created_by: userWallet ?? address,
           creation_date: new Date().toISOString(),
           event_type: 'community_event',
           blockchain_event_id: eventId,
@@ -498,7 +502,7 @@ export const SimplifiedEventCreationForm: React.FC<
             formData.organizing_pod_id ||
             undefined,
           fund_recipient_type: 'pod',
-          manager_address: address || undefined, // Set creator as default manager
+          manager_address: userWallet ?? address ?? undefined, // Set creator as default manager
           event_image_url: defaultEventImage, // Generate default image
           event_metadata: JSON.stringify(eventMetadata), // Store metadata as JSON
           registration_contract_address: process.env.NEXT_PUBLIC_EVENT_MANAGER, // Contract address
@@ -565,7 +569,7 @@ export const SimplifiedEventCreationForm: React.FC<
         setIsTransactionPending(false);
       }
     },
-    [formData, address, createEvent, onSuccess, router, pods, authContext],
+    [formData, address, userWallet, createEvent, onSuccess, router, pods, authContext],
   );
 
   // Transaction error handler

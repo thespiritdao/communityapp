@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Shield, ArrowLeft, ExternalLink, CheckCircle, XCircle, Clock, RefreshCw, User } from 'lucide-react';
 import Link from 'next/link';
 import { createPublicClient, http } from 'viem';
@@ -43,7 +43,7 @@ const STATUS_COLORS: Record<ClaimStatus, { bg: string; text: string; border: str
 
 export default function ClaimsManagePage() {
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [claims, setClaims] = useState<TokenClaim[]>([]);
   const [loading, setLoading] = useState(false);

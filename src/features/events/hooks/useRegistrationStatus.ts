@@ -1,9 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet, useSigningWallet } from '@/hooks/useUserWallet';
 import { supabase } from '@/lib/supabase';
+import { EventService } from '../lib/supabase';
 
+/**
+ * "Is this member already registered for the event?" An identity question,
+ * so it is keyed on the account, not on this device's wallet. A registration
+ * row is stored under the wallet of the device it was made on, so the check
+ * covers every wallet linked to the member (plus this device's wallet, in
+ * case the linked-wallet lookup fails).
+ */
 export function useRegistrationStatus(eventId: string | null) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
+  const { address: deviceAddress } = useSigningWallet();
   const [isRegistered, setIsRegistered] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState<string | null>(
     null,
@@ -22,18 +31,23 @@ export function useRegistrationStatus(eventId: string | null) {
     setError(null);
 
     try {
-      const { data: existingRegistration, error: regError } = await supabase
+      const wallets = await EventService.getMyWalletAddresses(
+        address,
+        deviceAddress,
+      );
+      const { data: rows, error: regError } = await supabase
         .from('event_registrations')
         .select('id, registration_status, registered_at')
         .eq('event_id', eventId)
-        .eq('user_address', address.toLowerCase())
+        .in('user_address', wallets)
         .in('registration_status', ['registered', 'checked_in', 'completed'])
-        .maybeSingle();
+        .limit(1);
 
       if (regError && regError.code !== 'PGRST116') {
         throw regError;
       }
 
+      const existingRegistration = rows?.[0];
       if (existingRegistration) {
         setIsRegistered(true);
         setRegistrationStatus(existingRegistration.registration_status);
@@ -53,7 +67,7 @@ export function useRegistrationStatus(eventId: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [eventId, address]);
+  }, [eventId, address, deviceAddress]);
 
   useEffect(() => {
     checkRegistrationStatus();

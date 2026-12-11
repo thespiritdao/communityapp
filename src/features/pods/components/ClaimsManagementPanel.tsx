@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { ExternalLink, CheckCircle, XCircle, Clock, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { supabase } from '@/utils/supabaseClient';
@@ -96,7 +96,8 @@ interface ClaimsManagementPanelProps {
 }
 
 export function ClaimsManagementPanel({ canManage }: ClaimsManagementPanelProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const [allClaims, setAllClaims] = useState<TokenClaim[]>([]);
   const [profiles, setProfiles] = useState<Record<string, UserProfile>>({});
   const [loading, setLoading] = useState(false);

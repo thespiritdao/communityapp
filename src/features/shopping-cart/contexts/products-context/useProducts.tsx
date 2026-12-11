@@ -5,7 +5,7 @@ import { useProductsContext } from './ProductsContextProvider';
 import type { IProduct } from '../../models';
 import { createClient } from '@supabase/supabase-js';
 import { useTokenBalances } from '@/context/TokenBalancesContext';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   getAccessibleProductsForUser,
   sortProducts,
@@ -37,7 +37,7 @@ const useProducts = () => {
 
   // Use the centralized token balances context and account
   const { balances: userTokens } = useTokenBalances();
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
 
   // Fetch user's pod memberships from the database
   const fetchUserCommunities = useCallback(async () => {

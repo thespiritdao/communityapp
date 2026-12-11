@@ -25,7 +25,7 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { supabase } from '@/utils/supabaseClient';
 import { fetchTokenBalances } from '@/utils/fetchTokenBalances';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import type { EligibilityCriteria } from '../services/EligibilityService';
 import { HYDREX_STAKING_ENABLED } from '../services/hydrexStakingService';
 import { UnifiedAgreementService } from '../services/UnifiedAgreementService';
@@ -105,7 +105,8 @@ export const EligibilityCriteriaBuilder: React.FC<
   podId,
 }) => {
   const { toast } = useToast();
-  const { evmAddress: address } = useEvmAddress(); // Get user's wallet address
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const [criteria, setCriteria] =
     useState<EligibilityCriteria[]>(initialCriteria);
   const [showAddForm, setShowAddForm] = useState(false);

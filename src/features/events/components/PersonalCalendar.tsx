@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +14,6 @@ interface PersonalCalendarProps {
 }
 
 export const PersonalCalendar: React.FC<PersonalCalendarProps> = ({ podId }) => {
-  const { evmAddress: address } = useEvmAddress();
   const { visibleEvents, registeredEvents, loading } = useTokenGatedEvents();
 
   const [showRegisteredOnly, setShowRegisteredOnly] = useState(false);

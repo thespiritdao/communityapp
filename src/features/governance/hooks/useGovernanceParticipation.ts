@@ -1,9 +1,9 @@
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useEffect, useState, useCallback } from 'react';
 import { useProposals } from './useProposals';
 
 export function useGovernanceParticipation() {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const { data: proposals, isLoading: proposalsLoading } = useProposals();
   const [hasUnvotedProposals, setHasUnvotedProposals] = useState(false);
   const [loading, setLoading] = useState(true);

@@ -139,10 +139,10 @@ export const ApproveApplicationButton: React.FC<
   onSuccess,
 }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
-  // evmAddress (device EOA) gates the on-chain mint + drives the self-approval
-  // guard and management-hat permission read — all tied to the signing model,
-  // left as-is. userWallet (canonical) is used only for notification actor
-  // attribution so the recipient sees the approver's stable identity.
+  // Hybrid. evmAddress (this device's wallet) only gates the on-chain mint,
+  // which is sent from this device's smart account. userWallet (canonical)
+  // answers the identity questions: the management-hat read, the
+  // self-approval guard, and notification actor attribution.
   const { evmAddress } = useEvmAddress();
   const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
@@ -188,11 +188,11 @@ export const ApproveApplicationButton: React.FC<
       ],
       functionName: 'balanceOf',
       args:
-        evmAddress && managementHatId
-          ? [evmAddress as `0x${string}`, BigInt(managementHatId)]
+        userWallet && managementHatId
+          ? [userWallet as `0x${string}`, BigInt(managementHatId)]
           : undefined,
       query: {
-        enabled: !!evmAddress && !!managementHatId && roleLabel.toLowerCase() === 'member',
+        enabled: !!userWallet && !!managementHatId && roleLabel.toLowerCase() === 'member',
       },
     });
 
@@ -1109,7 +1109,9 @@ export const ApproveApplicationButton: React.FC<
     const smartAccount = currentUser.evmSmartAccounts[0]; // EXACT FAUCET PATTERN
 
     // 🚨 CRITICAL FIX #1: Prevent self-approval
-    if (applicantAddress.toLowerCase() === evmAddress.toLowerCase()) {
+    if (
+      applicantAddress.toLowerCase() === (userWallet ?? evmAddress.toLowerCase())
+    ) {
       console.error('❌ SELF-APPROVAL BLOCKED: Applicant and approver are the same address');
       console.error('Applicant:', applicantAddress);
       console.error('Approver (evmAddress):', evmAddress);

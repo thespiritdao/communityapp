@@ -3,7 +3,8 @@
 import type React from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress, useCurrentUser, useSignEvmMessage } from '@coinbase/cdp-hooks';
+import { useCurrentUser, useSignEvmMessage } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,8 @@ export const PodDeletionApprovalFlow: React.FC<
   PodDeletionApprovalFlowProps
 > = ({ pod, onProposalCreated, onDeletionComplete, className = '' }) => {
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: lead checks, proposal/approval attribution. The approval signature comes from this device's CDP account (currentUser.evmAccounts).
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { signEvmMessage } = useSignEvmMessage();
   const { sendUserOperation, status: txStatus, error: txError } = useSendUserOperation();

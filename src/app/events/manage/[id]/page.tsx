@@ -38,7 +38,7 @@ import {
 import { useEventManagementAccess } from '@/features/events/hooks/useEventTokenGating';
 import { EventService } from '@/features/events/lib/supabase';
 import { unifiedNotificationService as notificationService } from '@/services/unifiedNotificationService';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import Link from 'next/link';
 
 interface EventManagePageProps {
@@ -50,7 +50,8 @@ interface EventManagePageProps {
 export default function EventManagePage({ params }: EventManagePageProps) {
   const resolvedParams = use(params);
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const {
     event,
     loading: eventLoading,

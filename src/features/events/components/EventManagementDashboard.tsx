@@ -34,7 +34,8 @@ import {
 } from '../hooks/useEvents';
 import { useEventManagementAccess } from '../hooks/useEventTokenGating';
 import { EventService } from '../lib/supabase';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import Link from 'next/link';
 import { unifiedNotificationService as notificationService } from '@/services/unifiedNotificationService';
@@ -52,7 +53,8 @@ interface EventManagementDashboardProps {
 export const EventManagementDashboard: React.FC<
   EventManagementDashboardProps
 > = ({ eventId }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read (creator match, signed-in gate): the account's wallet.
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
   const { toast } = useToast();
@@ -587,7 +589,6 @@ const EventManagementRow: React.FC<EventManagementRowProps> = ({
   const { publishEvent, cancelEvent, completeEvent, loading } = useEventActions(
     event.id,
   );
-  const { evmAddress: address } = useEvmAddress();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
   const { toast } = useToast();
@@ -1015,7 +1016,8 @@ interface RegistrationManagementProps {
 const RegistrationManagement: React.FC<RegistrationManagementProps> = ({
   events,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: notification sender attribution.
+  const address = useUserWallet();
   const [selectedEventId, setSelectedEventId] = useState<string>('');
   const { registrations, loading } = useEventRegistrations(selectedEventId);
   const [showNotifyAllModal, setShowNotifyAllModal] = useState(false);
@@ -1189,7 +1191,8 @@ const RegistrationCard: React.FC<RegistrationCardProps> = ({
   selectedEvent,
   selectedEventId,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: notification sender attribution.
+  const address = useUserWallet();
   const [userProfile, setUserProfile] = useState<{
     first_name?: string;
     last_name?: string;

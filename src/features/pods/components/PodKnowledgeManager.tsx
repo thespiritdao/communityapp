@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabaseClient';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   Card,
   CardContent,
@@ -44,7 +44,8 @@ export default function PodKnowledgeManager({
   podName,
   isManager,
 }: PodKnowledgeManagerProps) {
-  const { evmAddress: userAddress } = useEvmAddress();
+  // Identity: creator attribution.
+  const userAddress = useUserWallet();
   const [categories, setCategories] = useState<KnowledgeCategory[]>([]);
   const [items, setItems] = useState<KnowledgeItem[]>([]);
   const [loading, setLoading] = useState(true);

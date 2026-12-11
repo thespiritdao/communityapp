@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,7 +30,7 @@ export const WorkSubmissionReview: React.FC<WorkSubmissionReviewProps> = ({
   podId,
   onReviewComplete,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [submissions, setSubmissions] = useState<FrontendWorkSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>('');

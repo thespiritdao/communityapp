@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { format } from 'date-fns';
 import { useBountySupabase } from '../hooks/useBountySupabase';
 import type { FrontendBid, FrontendNotification } from '../types/bounty';
@@ -79,7 +79,7 @@ export const BidReviewManager: React.FC<BidReviewManagerProps> = ({
   onBidStatusChange,
   onNotificationSent,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [activeTab, setActiveTab] = useState<
     'pending' | 'approved' | 'rejected'
   >('pending');

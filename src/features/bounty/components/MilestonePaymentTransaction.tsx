@@ -17,6 +17,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { encodeFunctionData, type Abi, type TransactionReceipt } from 'viem';
@@ -113,7 +114,10 @@ export const MilestonePaymentTransaction: React.FC<
   onRefreshData,
 }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
+  // Signer: this device's CDP wallet (tx sender, error simulation).
   const { evmAddress } = useEvmAddress();
+  // Identity: canonical wallet from the JWT (notification sender attribution).
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const publicClient = usePublicClient();
@@ -193,7 +197,7 @@ export const MilestonePaymentTransaction: React.FC<
         // Notify worker
         unifiedNotificationService.createNotification({
           recipient_address: workerAddress,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Milestone Payment Released!',
           message: `Payment of ${paymentAmount} ${paymentToken} has been released for milestone "${milestoneDescription}" in bounty "${bountyTitle}".`,
@@ -206,7 +210,7 @@ export const MilestonePaymentTransaction: React.FC<
         // Notify creator
         unifiedNotificationService.createNotification({
           recipient_address: creatorAddress,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Milestone Payment Released',
           message: `Milestone "${milestoneDescription}" has been completed and payment released for bounty "${bountyTitle}".`,

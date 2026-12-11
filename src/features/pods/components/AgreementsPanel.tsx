@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FileText, CheckCircle2, AlertCircle, Users, Eye } from 'lucide-react';
 import { supabase } from '@/utils/supabaseClient';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useToast } from '@/components/ui/use-toast';
 import { useProfiles } from '@/features/identity/hooks/useProfiles';
 import { useProfileModal } from '@/features/identity/hooks/useProfileModal';
@@ -51,7 +51,8 @@ export function AgreementsPanel({
   podId,
   canManageMembers,
 }: AgreementsPanelProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const { toast } = useToast();
 
   const [agreementCriteria, setAgreementCriteria] = useState<

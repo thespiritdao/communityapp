@@ -3,7 +3,8 @@ import { getClientHatId } from '@/lib/hatRegistryClient';
 
 import type React from 'react';
 import { useState } from 'react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,7 +45,8 @@ interface PodForRegistration {
 }
 
 export const PodRegistrationManager: React.FC = () => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: the default pod lead is the account wallet. Txs are sent from this device's smart account.
+  const address = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const { toast } = useToast();

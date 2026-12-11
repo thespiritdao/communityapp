@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Shield, Lock, AlertTriangle, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { supabase } from '@/utils/supabaseClient';
 import { useTokenBalances } from '@/context/TokenBalancesContext';
 
@@ -37,7 +37,8 @@ export const PodAccessGate: React.FC<PodAccessGateProps> = ({
   description,
 }) => {
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
 
   const {
     hasAccess,
@@ -268,7 +269,8 @@ export const PodMemberGate: React.FC<{
 export const AnyPodLeaderGate: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const router = useRouter();
   const { balances: tokenBalances } = useTokenBalances();
   const [isChecking, setIsChecking] = React.useState(true);

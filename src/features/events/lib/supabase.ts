@@ -327,7 +327,10 @@ export class EventService {
     }
 
     if (filters?.creator_address) {
-      query = query.eq('creator_address', filters.creator_address);
+      // Case-insensitive: callers pass the lowercased account wallet, while
+      // creator_address is copied from user_profiles and may be checksummed.
+      // (A hex address holds no LIKE wildcards, so ilike is an exact match.)
+      query = query.ilike('creator_address', filters.creator_address);
     }
 
     if (filters?.organizing_pod_id) {

@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabaseClient';
 import { useAuthContext } from '@/features/identity';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,7 +43,8 @@ export default function PodForumManager({
   isManager,
 }: PodForumManagerProps) {
   const { session } = useAuthContext();
-  const { evmAddress } = useEvmAddress();
+  // Identity: creator attribution.
+  const evmAddress = useUserWallet();
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);

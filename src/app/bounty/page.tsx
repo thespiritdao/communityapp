@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Loader2, CheckCircle } from 'lucide-react';
 import { BountyFormV2 } from '@/features/bounty/components/BountyFormV2';
 import { BountyManagement } from '@/features/bounty/components/BountyManagement';
@@ -29,7 +29,7 @@ const defaultCategories = [
 ];
 
 export default function BountyPage() {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const { managedPods, isLoading: podsLoading } = useBountyManagementAccess();
   const [activeTab, setActiveTab] = useState('public');
   const [selectedPodId, setSelectedPodId] = useState<string>('');

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   PodTreasuryService,
   type TokenBalance,
@@ -65,7 +65,8 @@ export function usePodTreasury(
   treasuryAddress: string | undefined,
   podId?: string,
 ): UsePodTreasuryResult {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: treasury permission check reads the account wallet.
+  const address = useUserWallet();
 
   // Data state
   const [balances, setBalances] = useState<TokenBalance[]>([]);

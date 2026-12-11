@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 import type { EventWithStats, EventRegistration } from '../types/event';
 import { useEventAccess } from '../hooks/useEventTokenGating';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
 import { EventService } from '../lib/supabase';
 
 interface EventCardProps {
@@ -53,7 +52,6 @@ export const EventCard: React.FC<EventCardProps> = ({
   registrationStatus,
 }) => {
   const { canView, canRegister, loading } = useEventAccess(event);
-  const { evmAddress: address } = useEvmAddress();
 
   // Fetch pods from Supabase and store in state
   const [pods, setPods] = useState<{ id: string; name: string; pod_image_url?: string }[]>([]);

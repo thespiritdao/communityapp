@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { EventService } from '../lib/supabase';
 import { getClientHatId } from '@/lib/hatRegistryClient';
 import type { Pod, Event, EventWithStats } from '../types/event';
@@ -46,7 +46,8 @@ export function usePods() {
 }
 
 export function useEventAccess(event: Event | null) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const { balances: tokenBalances, error: tokenBalancesError } =
     useTokenBalances();
   const { userHats, isLoading: hatPermissionsLoading } = useHatPermissions();
@@ -136,7 +137,8 @@ export function useEventAccess(event: Event | null) {
 }
 
 export function useEventManagementAccess() {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const { balances: tokenBalances } = useTokenBalances();
   const {
     userHats,
@@ -247,10 +249,11 @@ export function useEventManagementAccess() {
 }
 
 export function useTokenGatedEvents(userAddress?: string) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const { balances: contextTokenBalances } = useTokenBalances();
   const { userHats, isLoading: hatPermissionsLoading } = useHatPermissions();
-  const effectiveAddress = userAddress || address;
+  const effectiveAddress = userAddress?.toLowerCase() || address;
 
   const [visibleEvents, setVisibleEvents] = useState<EventWithStats[]>([]);
   const [registrableEvents, setRegistrableEvents] = useState<EventWithStats[]>([]);
@@ -433,7 +436,8 @@ export function useTokenGatedEvents(userAddress?: string) {
 
 // Helper hook for checking specific token requirements
 export function useTokenRequirements(requiredTokens: string[]) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const { balances: contextTokenBalances } = useTokenBalances();
   const [hasRequiredTokens, setHasRequiredTokens] = useState(false);
   const [userTokenBalances, setUserTokenBalances] = useState<

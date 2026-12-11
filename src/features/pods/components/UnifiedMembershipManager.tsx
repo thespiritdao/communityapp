@@ -3,6 +3,7 @@
 import type React from 'react';
 import { useState, useEffect } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { useWalletClient, usePublicClient } from 'wagmi';
 import { encodeFunctionData } from 'viem';
@@ -76,7 +77,11 @@ export const UnifiedMembershipManager: React.FC<
 > = ({ podId, podName, roleId, roleName, roleType, hatId, onUpdate }) => {
   const { toast } = useToast();
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
+  // Hybrid: evmAddress (this device) gates the signed sync tx. userWallet is
+  // the identity: updated_by attribution, and the actualUser the factory
+  // checks for the management hat (worn by the account wallet).
   const { evmAddress } = useEvmAddress();
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const { data: walletClient } = useWalletClient();
@@ -266,7 +271,7 @@ export const UnifiedMembershipManager: React.FC<
       setLoading(true);
 
       // Check wallet connection
-      if (!evmAddress) {
+      if (!userWallet) {
         toast({
           title: 'Wallet Required',
           description: 'Please connect your wallet to save configuration',
@@ -280,7 +285,7 @@ export const UnifiedMembershipManager: React.FC<
       await PodRolePermissionsService.updateRolePermission(roleId, {
         permissions,
         eligibility_criteria: eligibilityCriteria,
-        updated_by: evmAddress || 'unknown_user',
+        updated_by: userWallet || 'unknown_user',
       });
 
       console.log('✅ Database updated successfully');
@@ -393,11 +398,11 @@ export const UnifiedMembershipManager: React.FC<
             const callsWithUserAddress = callResult.calls.map((call) => ({
               ...call,
               args: call.args.map((arg: any) =>
-                arg === '__USER_ADDRESS__' ? evmAddress : arg,
+                arg === '__USER_ADDRESS__' ? userWallet : arg,
               ),
             }));
 
-            console.log('🔐 Injected user address into calls:', evmAddress);
+            console.log('🔐 Injected user address into calls:', userWallet);
 
             if (callsWithUserAddress.length > 0) {
               console.log('🔍 TRACE: Final call after address injection:', {

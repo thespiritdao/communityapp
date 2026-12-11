@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -105,7 +105,7 @@ export const BountyManagement: React.FC<BountyManagementProps> = ({
   canManageBounties,
   focusBountyId = null,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [activeTab, setActiveTab] = useState('overview');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('open');
@@ -870,7 +870,8 @@ export const BountyManagement: React.FC<BountyManagementProps> = ({
                                   const showBidButton =
                                     !canManageBounties && canBid;
                                   const isOwnBounty =
-                                    bounty.creator === address?.toLowerCase();
+                                    !!address &&
+                                    bounty.creator?.toLowerCase() === address;
                                   const isApprovedBidder =
                                     existingBid?.status === 'approved';
                                   const matchingSupabaseBounty =

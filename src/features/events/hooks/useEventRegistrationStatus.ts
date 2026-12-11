@@ -11,6 +11,8 @@ const isActive = (reg: EventRegistration) =>
 
 export function useEventRegistrationStatus(eventId: string | null) {
   const address = useUserWallet();
+  // This device's wallet: registrations are written under it.
+  const { evmAddress: deviceAddress } = useEvmAddress();
   const [registration, setRegistration] = useState<EventRegistration | null>(
     null,
   );
@@ -26,7 +28,15 @@ export function useEventRegistrationStatus(eventId: string | null) {
     try {
       setLoading(true);
       setError(null);
-      const data = await EventService.getUserRegistration(eventId, address);
+      // Across every wallet linked to the member: a registration made on
+      // another device is stored under that device's wallet. An active row
+      // wins over a cancelled one.
+      const all = await EventService.getMyRegistrations(address, deviceAddress);
+      let data: EventRegistration | null = null;
+      for (const reg of all) {
+        if (reg.event_id !== eventId) continue;
+        if (!data || (isActive(reg) && !isActive(data))) data = reg;
+      }
       setRegistration(data);
     } catch (err) {
       setError(
@@ -36,7 +46,7 @@ export function useEventRegistrationStatus(eventId: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [eventId, address]);
+  }, [eventId, address, deviceAddress]);
 
   useEffect(() => {
     fetchRegistration();

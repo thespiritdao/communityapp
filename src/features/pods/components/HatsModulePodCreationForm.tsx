@@ -4,7 +4,8 @@ import type React from 'react';
 import { ensureAuthHeaders } from '@/lib/authHeaders';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet, useSigningWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -119,7 +120,12 @@ export const HatsModulePodCreationForm: React.FC<
   HatsModulePodCreationFormProps
 > = ({ onSuccess, onCancel, testingMode = false }) => {
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Hybrid. address (identity, lowercased) is who the pod is FOR: default
+  // leader, creator, top-hat recipient, the actualUser the factory checks for
+  // hats, DB rows. signerAddress (this device) is only used to simulate the
+  // call as the account that will send it. Txs go via the CDP smart account.
+  const address = useUserWallet();
+  const { addressOriginal: signerAddress } = useSigningWallet();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation, status: txStatus, error: txError } = useSendUserOperation();
   const { toast } = useToast();
@@ -480,8 +486,7 @@ export const HatsModulePodCreationForm: React.FC<
 
         const lowerAddr = address.toLowerCase();
         const leadershipPods = fetchedPods.filter((pod) =>
-          pod.pod_leads?.includes(lowerAddr) ||
-          pod.pod_leads?.includes(address) ||
+          pod.pod_leads?.some((l: string) => l?.toLowerCase() === lowerAddr) ||
           pod.created_by_address?.toLowerCase() === lowerAddr
         );
 
@@ -1119,7 +1124,7 @@ export const HatsModulePodCreationForm: React.FC<
             abi: hatCreationCall.abi,
             functionName: hatCreationCall.functionName,
             args: hatCreationCall.args,
-            account: address,
+            account: (signerAddress ?? address) as `0x${string}`,
           });
           console.log('✅ Pre-transaction simulation successful');
         } catch (simulationError) {
@@ -3317,7 +3322,7 @@ export const HatsModulePodCreationForm: React.FC<
             },
           ],
           functionName: 'checkIsLeader',
-          args: [address!],
+          args: [address as `0x${string}`],
         });
 
         // Check if proxy.canManage(user) returns true
@@ -3333,7 +3338,7 @@ export const HatsModulePodCreationForm: React.FC<
             },
           ],
           functionName: 'canManage',
-          args: [address!],
+          args: [address as `0x${string}`],
         });
 
         // Check managementHatId status

@@ -1,7 +1,7 @@
 // src/app/knowledge/[id]/page.tsx
 'use client';
 
-import { useState, useEffect, useRef, use } from 'react';
+import { useState, useEffect, useRef, use, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye } from 'lucide-react';
 import { useUserWallet } from '@/hooks/useUserWallet';
@@ -70,11 +70,6 @@ export default function KnowledgeItemPage({ params }: PageProps) {
         }
       }
 
-      // Record view (only once per session)
-      if (!viewRecordedRef.current) {
-        await recordView(id);
-        viewRecordedRef.current = true;
-      }
     } catch (err) {
       console.error('Error loading knowledge item:', err);
       setError('Failed to load content');
@@ -82,6 +77,15 @@ export default function KnowledgeItemPage({ params }: PageProps) {
       setLoading(false);
     }
   };
+
+  // Record the view once the item and the member's wallet are both known (the
+  // session can arrive after the item loads).
+  useEffect(() => {
+    if (!item || viewRecordedRef.current) return;
+    if (!userAddress) return;
+    viewRecordedRef.current = true;
+    recordView(item.id);
+  }, [item, userAddress]);
 
   const recordView = async (itemId: string) => {
     try {
@@ -128,7 +132,7 @@ export default function KnowledgeItemPage({ params }: PageProps) {
       // Update or insert view progress
       const { data: existingView } = await supabase
         .from('knowledge_item_views')
-        .select('id')
+        .select('id, completed')
         .eq('item_id', item.id)
         .eq('user_address', userAddress.toLowerCase())
         .single();
@@ -138,7 +142,8 @@ export default function KnowledgeItemPage({ params }: PageProps) {
           .from('knowledge_item_views')
           .update({
             progress_seconds: progressSeconds,
-            completed,
+            // Never un-complete: rewatching a finished video must not undo it.
+            completed: completed || Boolean(existingView.completed),
             last_viewed_at: new Date().toISOString(),
           })
           .eq('id', existingView.id);
@@ -164,6 +169,15 @@ export default function KnowledgeItemPage({ params }: PageProps) {
       console.error('Error updating progress:', err);
     }
   };
+
+  // Text and document items: finishing = reaching the end / opening the file.
+  const completedRef = useRef(false);
+  const handleReadComplete = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    handleProgressUpdate(0, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.id, userAddress, category?.id]);
 
   const loadSavedProgress = async (): Promise<number> => {
     if (!userAddress || !item) return 0;
@@ -253,6 +267,7 @@ export default function KnowledgeItemPage({ params }: PageProps) {
           item={item}
           onProgressUpdate={handleProgressUpdate}
           loadSavedProgress={loadSavedProgress}
+          onComplete={userAddress ? handleReadComplete : undefined}
         />
 
         {/* Content info */}

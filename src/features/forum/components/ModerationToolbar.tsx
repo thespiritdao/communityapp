@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useModerationPermissions } from '../hooks/useModerationPermissions';
 import { Button } from '@/components/ui/button';
 import {
@@ -60,7 +60,7 @@ export function ModerationToolbar({
   onActionComplete,
   podId,
 }: ModerationToolbarProps) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const { canModerate } = useModerationPermissions(podId || undefined);
   const [isProcessing, setIsProcessing] = useState(false);
 

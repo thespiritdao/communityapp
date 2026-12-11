@@ -2,7 +2,7 @@ import type React from 'react';
 import { useState, useEffect } from 'react';
 import { useForumCategories } from '@/features/governance/hooks/useForumCategories';
 import { useForumThreadsByCategory } from '@/features/governance/hooks/useForumThreadsByCategory';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 
 interface ProposalThreadSelectorProps {
   onThreadSelect: (threadId: string) => void;
@@ -13,7 +13,7 @@ export const ProposalThreadSelector: React.FC<ProposalThreadSelectorProps> = ({
   onThreadSelect,
   restrictToUser = false,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const {
     data: categories,
     isLoading: loadingCategories,

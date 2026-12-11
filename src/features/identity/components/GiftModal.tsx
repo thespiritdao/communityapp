@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useSigningWallet, useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { useBalance } from 'wagmi';
 import { parseUnits, encodeFunctionData } from 'viem';
@@ -40,7 +41,11 @@ export function GiftModal({
   recipientImage,
   onClose,
 }: GiftModalProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Hybrid: the gift is paid from THIS device's CDP wallet (balance + signing),
+  // but recorded as sent by the member's canonical wallet. /api/gifts/record
+  // and /api/gifts/notify both reject a sender that isn't the session wallet.
+  const { addressOriginal: address } = useSigningWallet();
+  const userWallet = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
   // $SELF is soulbound and earned through participation, so gifting is $SYSTEM only.
@@ -74,7 +79,7 @@ export function GiftModal({
 
   // Get token balances
   const { data: systemBalance } = useBalance({
-    address: address || undefined,
+    address: (address || undefined) as `0x${string}` | undefined,
     token: SYSTEM_TOKEN,
   });
 
@@ -103,7 +108,7 @@ export function GiftModal({
 
   // CDP-based gift sending handler
   const handleSendGift = async () => {
-    if (!currentUser?.evmSmartAccounts?.[0] || !selectedToken || !amount || !address) {
+    if (!currentUser?.evmSmartAccounts?.[0] || !selectedToken || !amount || !address || !userWallet) {
       setStatusMessage('Missing required fields');
       setTxStatus('error');
       return;
@@ -158,7 +163,7 @@ export function GiftModal({
             ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
           },
           body: JSON.stringify({
-            sender_id: address,
+            sender_id: userWallet,
             recipient_id: recipientAddress,
             token: selectedToken,
             amount,
@@ -180,7 +185,7 @@ export function GiftModal({
         headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
         body: JSON.stringify({
           recipient_wallet: recipientAddress,
-          sender_wallet: address,
+          sender_wallet: userWallet,
           amount,
           token: selectedToken,
         }),

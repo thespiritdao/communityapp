@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { FileText, PenTool, X, Shield, AlertCircle } from 'lucide-react';
-import { useEvmAddress, useSignEvmMessage, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useSignEvmMessage, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient } from 'wagmi';
 import { PodMembershipApplicationService } from '../services/PodMembershipApplicationService';
 import { useProfiles } from '@/features/identity/hooks/useProfiles';
@@ -57,7 +58,8 @@ export const MembershipAgreementModal: React.FC<
     'agreement',
   );
   const { toast } = useToast();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: applicant attribution + profile. The signature comes from this device's CDP account (currentUser.evmAccounts).
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { signEvmMessage } = useSignEvmMessage();
   const publicClient = usePublicClient();

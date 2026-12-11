@@ -9,7 +9,7 @@
 
 import { useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient, useWalletClient } from 'wagmi';
 import { PodOperationsService } from '../services/PodOperationsService';
 import { unifiedNotificationService } from '@/services/unifiedNotificationService';
@@ -38,7 +38,9 @@ export function usePodManagementHandlers({
   const router = useRouter();
   const publicClient = usePublicClient();
   const { data: walletClient } = useWalletClient();
-  const { evmAddress: currentUserAddress } = useEvmAddress();
+  // Identity: removal attribution + notification sender. The hat revocation
+  // is signed by walletClient (this device).
+  const currentUserAddress = useUserWallet();
 
   // Memoized profile navigation handler
   const handleClickName = useCallback(

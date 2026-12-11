@@ -13,7 +13,7 @@ import {
   ExternalLink,
   CheckCircle,
 } from 'lucide-react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient } from 'wagmi';
 import { AgreementIPFSService } from '../services/AgreementIPFSService';
 import { keccak256, toHex, encodeFunctionData } from 'viem';
@@ -59,7 +59,8 @@ export const OnChainAgreementSigningModal: React.FC<
   const [checkingSignatureStatus, setCheckingSignatureStatus] = useState(false);
 
   const { toast } = useToast();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: hasSignedAgreement is read for the account wallet. The signAgreement tx is sent from this device's smart account.
+  const address = useUserWallet();
   const { sendUserOperation } = useSendUserOperationWithAttribution();
   const publicClient = usePublicClient();
 
@@ -157,7 +158,7 @@ export const OnChainAgreementSigningModal: React.FC<
         address: eligibilityModuleAddress,
         abi: ELIGIBILITY_MODULE_ABI,
         functionName: 'hasSignedAgreement',
-        args: [agreementHash, address], // ✅ FIXED: agreementHash first, then address
+        args: [agreementHash, address as `0x${string}`], // ✅ FIXED: agreementHash first, then address
       });
 
       setHasAlreadySigned(result as boolean);

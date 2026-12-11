@@ -14,12 +14,14 @@ import {
   AlertCircle,
   UserPlus,
   Search,
+  Settings,
   Calendar,
 } from 'lucide-react';
 import FundingModal from '@/components/FundingModal';
 import FundButton from '@/components/FundButton';
 import { useFundingModal } from '@/hooks/useFundingModal';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
+import { useDatabaseFirstPermissions } from '@/hooks/useDatabaseFirstPermissions';
 import { PodCoreService } from '@/features/pods/services/PodCoreService';
 import { useToast } from '@/components/ui/use-toast';
 import { useProfiles } from '@/features/identity/hooks/useProfiles';
@@ -70,7 +72,11 @@ export default function PodDetailPage() {
   const params = useParams();
   const id = typeof params.id === 'string' ? params.id : '';
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity reads only (leader/member checks, "you signed", props that
+  // identify the viewer). This page signs nothing itself; the agreement
+  // modal resolves its own signer. Lowercased.
+  const address = useUserWallet();
+  const { canManagePodSync, isMemberOf } = useDatabaseFirstPermissions();
   const { toast } = useToast();
 
   // Pod loading state
@@ -89,7 +95,25 @@ export default function PodDetailPage() {
   // Member state
   const [allMembers, setAllMembers] = useState<string[]>([]);
   const [membersLoading, setMembersLoading] = useState(true);
-  const [isLeader, setIsLeader] = useState(false);
+
+  // Derived, not stored: the session (and so the identity wallet) can land
+  // after the pod has loaded, and a stored flag would stay stale.
+  const isLeader = useMemo(
+    () =>
+      !!address &&
+      (pod?.pod_leads || []).some(
+        (l: string) => l.toLowerCase() === address,
+      ),
+    [address, pod],
+  );
+  const isMember = useMemo(
+    () =>
+      isLeader ||
+      (!!address && allMembers.some((m) => m.toLowerCase() === address)) ||
+      (!!id && isMemberOf(id)),
+    [isLeader, address, allMembers, id, isMemberOf],
+  );
+  const canManage = isLeader || (!!id && canManagePodSync(id));
 
   // Treasury address state (factory-first lookup)
   const [treasuryAddress, setTreasuryAddress] = useState<string | null>(null);
@@ -270,16 +294,6 @@ export default function PodDetailPage() {
       // Get leaders from pod_leads array
       const leaders = podData?.pod_leads || [];
 
-      // Check if current user is a leader
-      if (
-        address &&
-        leaders.some((l: string) => l.toLowerCase() === address.toLowerCase())
-      ) {
-        setIsLeader(true);
-      } else {
-        setIsLeader(false);
-      }
-
       // Get members from pod_members table
       const { data: memberRecords, error: membersError } = await supabase
         .from('pod_members')
@@ -313,7 +327,7 @@ export default function PodDetailPage() {
 
     return signatures.some(
       (sig) =>
-        sig.signer_address.toLowerCase() === address.toLowerCase() &&
+        sig.signer_address.toLowerCase() === address &&
         sig.accountability_statement.includes(agreementName),
     );
   }
@@ -416,6 +430,15 @@ export default function PodDetailPage() {
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 flex-wrap">
+              {canManage && (
+                <Button
+                  variant="outline"
+                  onClick={() => router.push(`/pods/${id}/manage`)}
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Manage Pod
+                </Button>
+              )}
               {treasuryAddress && (
                 <FundButton
                   recipientType="pod"
@@ -519,10 +542,7 @@ export default function PodDetailPage() {
             <PodPlacesSection
               podId={String(id)}
               walletAddress={address}
-              isMember={
-                isLeader ||
-                allMembers.some((m) => m.toLowerCase() === address.toLowerCase())
-              }
+              isMember={isMember}
             />
           )}
 
@@ -533,7 +553,7 @@ export default function PodDetailPage() {
               podName={pod.name}
               walletAddress={address}
               isLeader={isLeader}
-              isMember={allMembers.some(m => m.toLowerCase() === address.toLowerCase())}
+              isMember={isMember}
             />
           )}
 
@@ -700,9 +720,10 @@ export default function PodDetailPage() {
             <PersonalCalendar podId={id} />
           </div>
 
-          {/* Apply to Join Button - TESTING MODE: Shown to all connected users */}
-          {/* TODO: Change back to: {id && address && !isLeader && ( */}
-          {id && address && (
+          {/* Apply to Join: only for viewers who aren't already in the pod.
+              Membership is judged by the identity wallet, so a member on a
+              second device isn't asked to apply again. */}
+          {id && address && !isMember && !canManage && (
             <div className="flex justify-center">
               <Button
                 size="lg"

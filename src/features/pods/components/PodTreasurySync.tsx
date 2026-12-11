@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useEvmAddress, useIsSignedIn, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useIsSignedIn, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import {
@@ -113,7 +114,8 @@ interface SyncStatus {
 }
 
 export default function PodTreasurySync() {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: leader check + 'you' badge. Txs are sent from this device's smart account.
+  const address = useUserWallet();
   const { isSignedIn: isConnected } = useIsSignedIn();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();

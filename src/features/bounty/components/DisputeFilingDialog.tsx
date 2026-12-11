@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   Dialog,
   DialogContent,
@@ -39,7 +39,7 @@ export const DisputeFilingDialog: React.FC<DisputeFilingDialogProps> = ({
   onOpenChange,
   onSuccess,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [disputeType, setDisputeType] = useState<string>('');
   const [disputeTitle, setDisputeTitle] = useState('');
   const [disputeDescription, setDisputeDescription] = useState('');

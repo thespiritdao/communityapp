@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useToast } from '@/components/ui/use-toast';
 import { PodManagementContainer } from '@/features/pods/components';
 import { useProfileModal } from '@/features/identity/hooks/useProfileModal';
@@ -29,7 +29,8 @@ export function PodManageClient({
   initialLeaderProfiles,
   podId,
 }: PodManageClientProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: permission checks + "is this me" in member lists.
+  const address = useUserWallet();
   const { toast } = useToast();
   const { selectedUser, users, isOpen, openProfileModal, closeProfileModal } =
     useProfileModal();

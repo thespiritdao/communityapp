@@ -15,7 +15,7 @@ import {
   XCircle,
   AlertCircle,
 } from 'lucide-react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useToast } from '@/components/ui/use-toast';
 import {
   EligibilityService,
@@ -43,7 +43,8 @@ const CRITERION_ICONS = {
 export const EligibilityCriteriaDisplay: React.FC<
   EligibilityCriteriaDisplayProps
 > = ({ criteria, podId, roleId, showUserStatus = false, compact = false }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const { toast } = useToast();
 
   const [evaluation, setEvaluation] = useState<EligibilityEvaluation | null>(
