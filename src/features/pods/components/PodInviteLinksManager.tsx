@@ -17,6 +17,7 @@ import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/h
 import { supabase } from '@/lib/supabase';
 import { Link2, Copy, Check, XCircle, Users } from 'lucide-react';
 import { UserProfileDisplay } from '@/components/UserProfileDisplay';
+import { useUserWallet } from '@/hooks/useUserWallet';
 
 interface PodInviteLinksManagerProps {
   podId: string;
@@ -72,6 +73,13 @@ export function PodInviteLinksManager({
   const [copied, setCopied] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Invite links are a pod-leader / Executive-leader tool: /api/pod-invites
+  // (and /api/invites/link) refuse everyone else, including members whose
+  // role grants member management. The list call runs the same server check,
+  // so the panel renders only once the server has accepted this viewer.
+  const [allowed, setAllowed] = useState(false);
+  // Identity wallet: re-check when the session's account lands or changes.
+  const identityWallet = useUserWallet();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -81,6 +89,7 @@ export function PodInviteLinksManager({
       const res = await fetch(`/api/pod-invites?podId=${podId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      setAllowed(res.ok);
       if (!res.ok) return;
       const body = await res.json();
       setLinks(body.links || []);
@@ -91,8 +100,9 @@ export function PodInviteLinksManager({
   }, [podId]);
 
   useEffect(() => {
-    if (canManage) load();
-  }, [canManage, load]);
+    if (canManage && identityWallet) load();
+    else setAllowed(false);
+  }, [canManage, identityWallet, load]);
 
   const handleCreate = useCallback(async () => {
     setError(null);
@@ -210,7 +220,7 @@ export function PodInviteLinksManager({
     }
   }, [pending, currentUser, sendUserOperation, load]);
 
-  if (!canManage) return null;
+  if (!canManage || !allowed) return null;
 
   const activeLinks = links.filter(
     (l) =>

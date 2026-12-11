@@ -511,12 +511,11 @@ is the same: not enough of the chosen token where you are funding from.
 ### As Bounty Worker
 
 **Track Your Bounties:**
-1. Go to **My Activity** page
-2. See all your bounties:
-   - Applied
-   - Assigned
-   - Under Review
-   - Completed
+1. Go to **Bounties** → **Public** tab (use the status filter to include assigned or completed bounties)
+2. Open a bounty you applied to: it shows your application (with **Edit Application** while it's pending) and, once you're assigned, a **Submit Work** button
+3. Updates (application approved, work reviewed, payment sent) arrive in **Alerts**
+
+If you hold bounty management permission in a pod, the **Manage** tab shows bids, work, goals and payments for every bounty in that pod.
 
 **Manage Applications:**
 - Edit pending applications
@@ -773,11 +772,9 @@ is the same: not enough of the chosen token where you are funding from.
 ## Troubleshooting
 
 ### Transaction Failed
-- Check wallet balance
-- Verify network (Base)
-- Try Smart Wallet option
-- Increase gas limit
-- Wait and retry
+- Check you have enough of the reward token (for funding)
+- Refresh the page or sign out and back in
+- Wait and retry (gas is sponsored, so you don't need ETH)
 
 ### Escrow Not Funded
 - Check approval transaction

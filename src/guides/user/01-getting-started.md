@@ -10,7 +10,7 @@ SpiritDAO is federated infrastructure for self-sovereign communities: a 501(c)(3
 **Hat**: A role token that grants specific permissions (powered by Hats Protocol)
 **Governance**: On-chain voting system for community decisions
 **Bounties**: Task-based rewards system for contributors
-**Events**: Community gatherings with NFT-based registration
+**Events**: Community gatherings with registration and check-in
 
 ---
 
@@ -18,23 +18,31 @@ SpiritDAO is federated infrastructure for self-sovereign communities: a 501(c)(3
 
 SpiritDAO is open enrollment: download the app, connect with a community, or organize your own. There is no invitation gate.
 
-### Step 1: Connect Your Wallet
+### Step 1: Sign In
 
 ![The sign-in screen: email code or Google, no wallet app needed.](https://app.spiritdao.org/images/docs/getting-started/01-sign-in.png)
 
-1. Click "Connect Wallet" button in top right
-2. Choose wallet option:
-   - **Smart Wallet** (Recommended): No gas fees, easier to use
-   - **Coinbase Wallet**: Direct connection
-   - **WalletConnect**: Other wallets
-3. Approve connection in your wallet
-4. Your address appears in top right when connected
+1. Open the app. A welcome card says **Welcome, Traveler...**. Tap **Enter SpiritDAO**. (If someone gave you a referral code, tap **Have a referral code?** first and enter it.)
+2. Sign in one of two ways:
+   - **Continue with Email**: enter your email, then type the 6-digit code we send you
+   - **Continue with Google**
+3. New members then see **Grant Access**. Tap it to receive your membership token (Proof of Curiosity). Gas fees are sponsored, so you pay nothing and need no crypto.
+4. Read the Terms of Service and tap **I Agree**. This signs a message confirming your acceptance; it costs no gas.
 
-**What you need:**
-- A wallet with some ETH on Base network
-- Or use Smart Wallet for gasless transactions
+**What you need:** just an email address or a Google account. You don't need a wallet app, ETH, or any network setup. Signing in creates a built-in (embedded) wallet for you, and the app sponsors the gas for the actions you take.
 
-**Embedded wallet:** The built-in embedded wallet gives you added security and lets you get started without external tools. You can link multiple devices to your account; a polished settings screen for managing linked devices is on the way.
+**Already have a wallet?** You can link an external wallet to your account later. See [Linking External Wallets](10-linking-external-wallets.md).
+
+### Step 1b: Choose Your Path
+
+The first time you reach the home screen, you're asked **What brings you here?**
+
+- **Join a community**: find a pod and the people in it
+- **Found a community**: start a pod and invite others
+- **Just explore**: look around first, decide later
+- **Ask me later**: hide the question for now
+
+After you pick, a short checklist for that path appears on the home screen. Each step has a button to do it and a **Show me** link that highlights the matching icon on the home screen.
 
 ### Step 2: Set Up Your Identity
 
@@ -72,11 +80,7 @@ Advocate is a DAO-wide membership accreditation. It appears under **Accreditatio
 - Vote on DAO-wide decisions
 - Access exclusive features
 
-**How to get:**
-1. Go to **Mint** page
-2. Click "Mint Advocate"
-3. Approve transaction (gasless if using Smart Wallet)
-4. Advocate appears in your wallet
+**How to get:** Advocate is issued automatically with your first donation made through **Claims → Donate** (the heart icon in the bottom bar). There is no separate mint button. Once issued, it appears under **Accreditations** on your Identity page.
 
 **Voting is active immediately.** Advocate is auto-delegated when it is minted, so your voting power is live right away. There is no manual "delegate to yourself" step.
 
@@ -94,8 +98,8 @@ SpiritDAO uses role-based permissions:
 **Advocate**: Can vote on governance proposals
 
 **Permission Check:**
-- Top right shows your current role
-- Locked features show "No Permission" message
+- Your roles and credentials are listed on your **Identity** page
+- Features you can't use yet are hidden or show a message explaining what's required
 - Apply to pods to gain more access
 
 ---
@@ -104,18 +108,18 @@ SpiritDAO uses role-based permissions:
 
 ![The home screen: your modules on top, community modules below.](https://app.spiritdao.org/images/docs/getting-started/03-home-screen.png)
 
-### Top Bar
-- **SpiritDAO Logo**: Return to home
-- **Search**: Find pods, events, proposals
-- **Notifications Bell**: See recent activity
-- **Profile Menu**: Access identity, settings, logout
+### Home Screen
+- **Your modules** (top row): Identity, Artifacts (marketplace), Sensemaker (AI assistant)
+- **Community modules** (below): Chat, Forum, Pods, Events, Members, Governance, Bounties, Knowledge, Pulse
+- Your profile, settings, and sign-out are on the **Identity** page
 
-### Bottom Mobile Nav
-- **Home**: Overview dashboard
-- **Pods**: Browse and manage pods
-- **Events**: Community calendar
-- **Forum**: Discussions
-- **Bounties**: Task marketplace
+### Bottom Bar
+- **Home** (house): the home screen
+- **Claims** (heart): Donate & Claim (get $SYSTEM, or burn $SYSTEM for a payout)
+- **Govern** (check-box): proposals and voting
+- **Alerts** (bell): your notifications, with a badge for unread ones
+
+A pod's look (see [Pod Faces](18-pod-faces.md)) can change these icons and labels.
 
 ---
 
@@ -137,13 +141,13 @@ SpiritDAO uses role-based permissions:
 - Post tasks with rewards
 - Apply to complete bounties
 - Submit work for review
-- Get paid in crypto
+- Get paid in tokens
 
 ### Events
 - Create community events
-- Register with NFT
-- Check-in at events
-- Earn completion NFTs
+- Register (free or paid)
+- Check in at events
+- Your attendance is recorded on your profile
 
 ### Forum
 - Start discussion threads
@@ -158,9 +162,9 @@ SpiritDAO uses role-based permissions:
 - Gasless checkout option
 
 ### Video Chat & Conferencing
-- Real-time video calls between pod members
-- Multi-participant conference rooms for meetings and governance calls
-- Integrated with pod membership (access governed by your roles)
+- 1:1 video calls from a member's profile card
+- Pod meeting rooms and event meeting rooms
+- Who can host or speak is decided by your roles
 
 ### Knowledge Base
 - Video tutorials for every platform feature
@@ -176,20 +180,20 @@ SpiritDAO uses role-based permissions:
 1. Go to **Pods** page
 2. Browse available pods
 3. Click pod to view details
-4. Click "Apply for Membership"
+4. Click **Apply to Join**
 5. Fill application form
 6. Submit and wait for approval
 
 ### Vote on Proposal
-1. Go to **Vote** or **Governance** page
+1. Go to **Governance** (or tap **Govern** in the bottom bar)
 2. Click on active proposal
 3. Read proposal details
 4. Click "Vote"
 5. Select For/Against/Abstain
-6. Confirm transaction
+6. Confirm (gas is sponsored)
 
 ### Apply for Bounty
-1. Go to **Bounty** page
+1. Go to **Bounties** page
 2. Browse open bounties
 3. Click bounty to view details
 4. Click "Apply for Bounty"
@@ -197,36 +201,35 @@ SpiritDAO uses role-based permissions:
 6. Wait for approval
 
 ### Register for Event
-1. Go to **Events** or **Calendar** page
+1. Go to **Events** page
 2. Find upcoming event
-3. Click "Register Now"
-4. Approve transaction (may require payment)
-5. Receive registration NFT
+3. Click **Register Now**
+4. Confirm (paid events ask for payment first)
+5. The event appears under **My Events**
 
 ---
 
 ## Troubleshooting
 
 ### "Transaction Failed" Error
-- **Check balance**: Ensure you have enough ETH
-- **Switch network**: Must be on Base network
-- **Try Smart Wallet**: Use gasless transactions
 - **Refresh page**: Sometimes state gets out of sync
+- **Wait and retry**: The network can be briefly busy
+- **Sign out and back in**: Refreshes your session
+- You don't need ETH: gas for in-app actions is sponsored
 
 ### "No Permission" Message
 - **Check role**: May need specific Hat role
 - **Apply to pod**: Join relevant pod first
-- **Mint Advocate**: Some features require Advocate
+- **Get Advocate**: Some features require Advocate (issued with your first donation)
 - **Ask leader**: Pod leaders can grant access
 
-### "Wallet Not Connected"
-- **Reconnect**: Click Connect Wallet again
+### Signed Out or "Wallet Not Connected"
+- **Sign in again**: Use the same email or Google account as before
 - **Clear cache**: Try incognito/private mode
-- **Different wallet**: Try alternative wallet option
+- **Check your email**: Codes expire; request a new one if needed
 
 ### Can't See My Pod
 - **Refresh**: Pull down to refresh on mobile
-- **Check filters**: Remove any active filters
 - **Sync delay**: Wait 30 seconds for blockchain sync
 
 ---
@@ -234,10 +237,10 @@ SpiritDAO uses role-based permissions:
 ## Best Practices
 
 ### Security
-- Never share private keys
-- Verify transaction details before signing
-- Use hardware wallet for large amounts
-- Enable 2FA on Coinbase Wallet
+- Never share your sign-in codes
+- Secure the email or Google account you sign in with (turn on 2FA)
+- Verify details before confirming an action
+- If you link an external wallet, never share its private keys
 
 ### Community
 - Fill out complete profile
@@ -278,8 +281,8 @@ SpiritDAO uses role-based permissions:
 
 ### Technical Issues
 - Check notification for error messages
-- Try different wallet/browser
-- Clear cache and reconnect
+- Try a different browser
+- Clear cache and sign in again
 - Report bugs in forum
 
 ---

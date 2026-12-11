@@ -1,23 +1,11 @@
 import { PODS } from '@/config/deployment';
 import { type NextRequest, NextResponse } from 'next/server';
-import { isPodLeader } from '@/lib/serverPodAuth';
 import { supabaseAdmin } from '@/utils/supabaseAdminClient';
-import jwt from 'jsonwebtoken';
-import { verifySessionTokenOrThrow } from '@/lib/verifySessionToken';
+import { requirePodPermissionOrLeader } from '@/lib/apiPodGuard';
 
 export const runtime = 'nodejs';
 
 const EXEC_POD_ID = (PODS.governance ?? '');
-
-async function getWalletFromToken(token: string): Promise<string | null> {
-  try {
-    const payload = (await verifySessionTokenOrThrow(token)) as any;
-    return payload.wallet_address || payload.user_metadata?.wallet_address || null;
-  } catch {
-    return null;
-  }
-}
-
 
 function podIdFromRequest(req: NextRequest): string {
   const match = req.nextUrl.pathname.match(/\/api\/pods\/([^/]+)\/surveys/);
@@ -55,17 +43,12 @@ async function getDeduplicatedMemberCount(
 
 // GET /api/pods/[id]/surveys/audience — Available audience options
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const wallet = await getWalletFromToken(token);
-  if (!wallet) return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-
   const podId = podIdFromRequest(req);
   if (!podId) return NextResponse.json({ error: 'Missing pod ID' }, { status: 400 });
 
-  const isLeader = await isPodLeader(podId, wallet);
-  if (!isLeader) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  // Pod leader OR a role granting surveyManage (same gate as survey creation).
+  const walletOrDenied = await requirePodPermissionOrLeader(req, podId, 'surveyManage');
+  if (walletOrDenied instanceof NextResponse) return walletOrDenied;
 
   const options: any[] = [];
 

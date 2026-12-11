@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 import { supabaseAdmin } from '@/utils/supabaseAdminClient';
 import { verifySessionTokenOrThrow } from '@/lib/verifySessionToken';
 import { requireWallet } from '@/lib/apiPodGuard';
+import { canCreateRoom } from '@/lib/conferenceAuth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -135,6 +136,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'displayName is required' }, { status: 400 });
     }
 
+    if ((eventId != null && typeof eventId !== 'string') || (podId != null && typeof podId !== 'string')) {
+      return NextResponse.json({ error: 'Invalid eventId or podId' }, { status: 400 });
+    }
+
+    // Same rule as the "Start Meeting" button: pod leaders for a pod room,
+    // event organizers for an event room, Executive Leaders for any. The UI
+    // hid the button; this is what actually stops a member calling the API.
+    if (!(await canCreateRoom({ podId, eventId }, walletAddress))) {
+      return NextResponse.json(
+        { error: 'Only the pod\'s leaders or the event\'s organizers can start a meeting' },
+        { status: 403 },
+      );
+    }
+
     // ── 3. Generate unique room name ─────────────────────────────────────────
     const shortId = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
     const roomName = eventId
@@ -158,6 +173,8 @@ export async function POST(req: NextRequest) {
       reactionsEnabled: true,
       attendeesCanUnmute: false,
       ...settings,
+      // Speaker promotions start empty; only host-action adds to them.
+      promotedSpeakers: [],
     };
 
     const { data: room, error: insertError } = await supabaseAdmin

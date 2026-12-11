@@ -11,7 +11,17 @@ import { Loader2, Palette, Check } from 'lucide-react';
 import { useFace } from '@/context/FaceContext';
 import { useDatabaseFirstPermissions } from '@/hooks/useDatabaseFirstPermissions';
 
-export function WearFaceChip({ podId }: { podId: string }) {
+export function WearFaceChip({
+  podId,
+  isMember,
+}: {
+  podId: string;
+  /**
+   * Membership as the host page already knows it (leaders included, judged by
+   * the identity wallet). When omitted, falls back to the permissions hook.
+   */
+  isMember?: boolean;
+}) {
   const { activeFacePodId, refreshFace } = useFace();
   const { isMemberOf } = useDatabaseFirstPermissions();
   const [hasPublishedFace, setHasPublishedFace] = useState(false);
@@ -33,7 +43,7 @@ export function WearFaceChip({ podId }: { podId: string }) {
     };
   }, [podId]);
 
-  if (!hasPublishedFace || !isMemberOf(podId)) return null;
+  if (!hasPublishedFace || !(isMember ?? isMemberOf(podId))) return null;
 
   const wearing = activeFacePodId === podId;
 

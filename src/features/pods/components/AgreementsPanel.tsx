@@ -24,6 +24,28 @@ interface EligibilityCriterion {
   name: string;
   description?: string;
   required_for_role?: string;
+  agreement_text?: string;
+  agreement_cid?: string;
+}
+
+// The words members read and sign: the leader-authored agreement text (the
+// same text pinned to IPFS under agreement_cid). Older criteria without text
+// fall back to the description, then the title.
+function agreementBody(criterion: EligibilityCriterion): string {
+  return (
+    criterion.agreement_text?.trim() || criterion.description || criterion.name
+  );
+}
+
+// A signature row stores the signed text. Rows signed before the full text
+// was used stored the title (or description), so match either.
+function signatureMatches(
+  statement: string,
+  criterion: EligibilityCriterion,
+): boolean {
+  return (
+    statement === agreementBody(criterion) || statement.includes(criterion.name)
+  );
 }
 
 interface RolePermission {
@@ -149,19 +171,21 @@ export function AgreementsPanel({
     }
   }
 
-  function hasUserSigned(agreementName: string): boolean {
+  function hasUserSigned(criterion: EligibilityCriterion): boolean {
     if (!address) return false;
 
     return signatures.some(
       (sig) =>
         sig.signer_address.toLowerCase() === address.toLowerCase() &&
-        sig.accountability_statement.includes(agreementName),
+        signatureMatches(sig.accountability_statement, criterion),
     );
   }
 
-  function getSignersForAgreement(agreementName: string): AgreementSignature[] {
+  function getSignersForAgreement(
+    criterion: EligibilityCriterion,
+  ): AgreementSignature[] {
     return signatures.filter((sig) =>
-      sig.accountability_statement.includes(agreementName),
+      signatureMatches(sig.accountability_statement, criterion),
     );
   }
 
@@ -234,8 +258,8 @@ export function AgreementsPanel({
 
       <div className="space-y-4">
         {agreementCriteria.map((criterion, index) => {
-          const signers = getSignersForAgreement(criterion.name);
-          const userHasSigned = hasUserSigned(criterion.name);
+          const signers = getSignersForAgreement(criterion);
+          const userHasSigned = hasUserSigned(criterion);
 
           return (
             <Card key={index}>
@@ -382,9 +406,9 @@ export function AgreementsPanel({
           onClose={() => setSigningAgreement(null)}
           podId={podId}
           roleId={signingAgreement.roleId}
-          agreementText={signingAgreement.description || signingAgreement.name}
+          agreementText={agreementBody(signingAgreement)}
           agreementId={signingAgreement.name}
-          agreementCid={(signingAgreement as any).agreement_cid}
+          agreementCid={signingAgreement.agreement_cid}
           onSigningComplete={handleAgreementSigned}
         />
       )}
@@ -408,7 +432,7 @@ export function AgreementsPanel({
               {/* Agreement content */}
               <div className="p-6 bg-gray-50 rounded-lg border border-gray-200">
                 <div className="whitespace-pre-wrap text-sm leading-relaxed text-gray-800">
-                  {viewingAgreement.description || viewingAgreement.name}
+                  {agreementBody(viewingAgreement)}
                 </div>
               </div>
 
@@ -427,7 +451,7 @@ export function AgreementsPanel({
                 >
                   Close
                 </Button>
-                {!hasUserSigned(viewingAgreement.name) && address && (
+                {!hasUserSigned(viewingAgreement) && address && (
                   <Button
                     onClick={() => {
                       setViewingAgreement(null);

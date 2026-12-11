@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendDonationReceiptEmail } from '@/lib/donationReceipt';
 import { recordExplorerEvent } from '@/lib/explorerEvents';
+import { getWalletFromRequest, isExecutiveLeader } from '@/lib/serverPodAuth';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -70,12 +71,29 @@ async function maybeAirdropAdvocate(userWallet: string, currentDonationId: strin
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { donationId, userOpHash, minter } = body;
-
-    if (!donationId || !userOpHash || !minter) {
+    // Caller is the Executive Pod leader's DonationsManagementPanel. Bind the
+    // request to the verified JWT wallet and require the Executive Pod Leader
+    // hat — previously anyone could mark any donation minted (and trigger the
+    // Advocate airdrop + receipt email) with a forged body.
+    const callerAddress = (await getWalletFromRequest(request))?.toLowerCase();
+    if (!callerAddress) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    if (!(await isExecutiveLeader(callerAddress))) {
       return NextResponse.json(
-        { error: 'donationId, userOpHash, and minter are required' },
+        { error: 'Wallet does not have Executive Pod Leader role' },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+    const { donationId, userOpHash } = body;
+    // The minter is the authenticated caller, not a body field.
+    const minter = callerAddress;
+
+    if (!donationId || !userOpHash) {
+      return NextResponse.json(
+        { error: 'donationId and userOpHash are required' },
         { status: 400 }
       );
     }
@@ -95,14 +113,23 @@ export async function POST(request: NextRequest) {
         minted_at: new Date().toISOString(),
       })
       .eq('id', donationId)
+      // Only an approved donation can be marked minted, and only once — a
+      // replay must not re-send the receipt or re-trigger the airdrop.
+      .in('status', ['pending_mint', 'minting'])
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) {
       console.error('❌ Failed to update donation:', error);
       return NextResponse.json(
         { error: 'Database update failed', details: error.message },
         { status: 500 }
+      );
+    }
+    if (!data) {
+      return NextResponse.json(
+        { error: 'Donation not found or not ready to mint' },
+        { status: 409 }
       );
     }
 

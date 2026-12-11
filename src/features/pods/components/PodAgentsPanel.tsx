@@ -27,6 +27,7 @@ export default function PodAgentsPanel({ podId, podName, isManager }: PodAgentsP
   const [agentEnabled, setAgentEnabled] = useState<boolean | null>(null);
   const [enabling, setEnabling] = useState(false);
   const [disabling, setDisabling] = useState(false);
+  const [votePending, setVotePending] = useState(false);
 
   // Check if agent is already enabled for this pod
   React.useEffect(() => {
@@ -63,7 +64,14 @@ export default function PodAgentsPanel({ podId, podName, isManager }: PodAgentsP
       });
 
       if (res.ok) {
-        setAgentEnabled(true);
+        const json = await res.json().catch(() => ({}));
+        // Governance pods put first-time admission to a community vote
+        // instead of enabling the agent.
+        if (json.pendingAdmissionProposal) {
+          setVotePending(true);
+        } else {
+          setAgentEnabled(true);
+        }
       }
     } catch (err) {
       console.error('Failed to enable agent:', err);
@@ -251,7 +259,7 @@ export default function PodAgentsPanel({ podId, podName, isManager }: PodAgentsP
               </div>
             ) : (
               <Badge variant="outline" className="text-[10px] text-[#7C6F5B]">
-                Not Enabled
+                {votePending ? 'Vote pending' : 'Not Enabled'}
               </Badge>
             )}
           </div>
@@ -281,7 +289,15 @@ export default function PodAgentsPanel({ podId, podName, isManager }: PodAgentsP
                   and generate events.
                 </p>
               </div>
-              {isManager && (
+              {votePending ? (
+                <p className="text-xs text-[#7C6F5B]">
+                  Admitting an AI agent is before the community for a 7-day vote.
+                  The agent turns on automatically if the vote passes.{' '}
+                  <a href="/governance" className="underline text-[#8B5E3C]">
+                    View proposals
+                  </a>
+                </p>
+              ) : isManager && (
                 <Button
                   onClick={handleEnable}
                   disabled={enabling}

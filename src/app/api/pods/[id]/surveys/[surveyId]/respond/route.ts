@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/utils/supabaseAdminClient';
 import jwt from 'jsonwebtoken';
 import { recordExplorerEvent } from '@/lib/explorerEvents';
 import { verifySessionTokenOrThrow } from '@/lib/verifySessionToken';
+import { isInSurveyAudience, isSurveysModuleEnabled } from '@/lib/surveyAudience';
 
 export const runtime = 'nodejs';
 
@@ -19,27 +20,6 @@ async function getWalletFromToken(token: string): Promise<string | null> {
 function extractIds(req: NextRequest): { podId: string; surveyId: string } {
   const match = req.nextUrl.pathname.match(/\/api\/pods\/([^/]+)\/surveys\/([^/]+)\/respond/);
   return { podId: match?.[1] ?? '', surveyId: match?.[2] ?? '' };
-}
-
-async function isInAudience(wallet: string, audience: any[]): Promise<boolean> {
-  for (const target of audience) {
-    if (target.type === 'all_users') {
-      return true;
-    }
-
-    if (target.type === 'pod' && target.pod_id) {
-      const { data: member } = await supabaseAdmin
-        .from('active_pod_members')
-        .select('id')
-        .eq('pod_id', target.pod_id)
-        .eq('wallet', wallet.toLowerCase())
-        .limit(1)
-        .single();
-
-      if (member) return true;
-    }
-  }
-  return false;
 }
 
 // POST /api/pods/[id]/surveys/[surveyId]/respond
@@ -79,8 +59,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Survey has ended' }, { status: 400 });
   }
 
-  // Check audience membership
-  const inAudience = await isInAudience(wallet, survey.audience || []);
+  // Surveys module must be on for the pod that owns the survey
+  if (!(await isSurveysModuleEnabled(podId))) {
+    return NextResponse.json({ error: 'Surveys module is not enabled for this pod' }, { status: 400 });
+  }
+
+  // Check audience membership (pod leaders count as members of their pod)
+  const inAudience = await isInSurveyAudience(wallet, survey.audience || []);
   if (!inAudience) {
     return NextResponse.json({ error: 'You are not in the target audience for this survey' }, { status: 403 });
   }

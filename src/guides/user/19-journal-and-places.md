@@ -15,20 +15,22 @@ about who can read or write it. What changes is how it looks and feels:
 - Entries are listed newest first and grouped by month.
 - Each entry shows its first photo as a cover, the author, the date and a
   short excerpt.
-- Writing a reply uses the formatting editor by default, so an entry can carry
-  headings, lists and images.
+- Entries are written with the forum's formatting editor, so an entry can
+  carry headings, lists and images. Replies use the normal reply box.
 
 ### Turn it on (pod leaders)
 
-1. Open your pod → **Manage** → **Forum**.
-2. Create a category (for example *Envisioning Journal*) and choose
-   **Journal** as its presentation, or switch an existing category with the
-   **Switch to journal** button.
-3. Optional: in **Manage → Modules → Custom Appearance**, rename the home
+1. Open your pod → **Manage** → **Modules** → **Core** → **Discussion Forum**
+   → **Configure Discussion Forum**.
+2. Tap **Add** to create a category (for example *Envisioning Journal*) and
+   choose **Journal** under **Presentation**, or switch an existing category
+   with its **Journal** button (it reads **Discussion** on a journal category,
+   to switch back).
+3. Optional: in **Manage → Modules → Add-Ons → Custom Appearance**, rename the home
    screen's **Forum** button to **Journal** so members see that word
    everywhere (the forum page heading follows the same name).
 
-![Manage → Forum: choose Journal as the presentation.](https://app.spiritdao.org/images/docs/journal-and-places/01-journal-category.png)
+![Manage → Modules → Discussion Forum: choose Journal as the presentation.](https://app.spiritdao.org/images/docs/journal-and-places/01-journal-category.png)
 
 ### Good habits
 
@@ -82,7 +84,7 @@ Two connected places are drawn with a dashed line between them.
 - **Managing pins** (add, edit, remove, rename the section) is a role
   permission called **Places Manage**. Pod leaders have it as soon as the
   module is on; they can grant it to any role under
-  **Manage → Members & Roles**.
+  **Manage → Manager Controls**.
 
 ### Adding a place (managers)
 

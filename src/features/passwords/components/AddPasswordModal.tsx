@@ -462,8 +462,9 @@ export function AddPasswordModal({
                     <AlertCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
                     {pendingRecipients.length} member
                     {pendingRecipients.length === 1 ? '' : 's'} haven't
-                    bootstrapped their vault keys yet. They'll be granted
-                    automatically once they do.
+                    set up vault access yet. Once they do, a manager must
+                    press &ldquo;Grant all&rdquo; in the vault to share this
+                    entry with them.
                   </p>
                 )}
               </>

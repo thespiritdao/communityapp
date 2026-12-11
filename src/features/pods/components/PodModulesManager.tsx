@@ -293,6 +293,7 @@ export default function PodModulesManager({
   const [coreExpanded, setCoreExpanded] = useState(false);
   const [addonsExpanded, setAddonsExpanded] = useState(false);
   const [paidExpanded, setPaidExpanded] = useState(false);
+  const [agentVotePending, setAgentVotePending] = useState(false);
 
   // Load pod modules configuration
   useEffect(() => {
@@ -373,6 +374,15 @@ export default function PodModulesManager({
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Failed to update module');
 
+      // Pods with governance put first-time agent admission to a 7-day
+      // community vote instead of enabling the module. Leave the toggle
+      // off and show the pending vote rather than pretending it's on.
+      if (moduleKey === 'community_agent_enabled' && json.pendingAdmissionProposal) {
+        setAgentVotePending(true);
+        setModules((prev) => ({ ...prev, community_agent_enabled: false }));
+        return;
+      }
+
       console.log('PodModulesManager: Database updated successfully:', json.modules);
 
       // Update local state immediately
@@ -447,6 +457,16 @@ export default function PodModulesManager({
                       Exec only
                     </Badge>
                   )}
+                  {module.key === 'community_agent_enabled' &&
+                    agentVotePending &&
+                    !isEnabled && (
+                      <Badge
+                        variant="outline"
+                        className="ml-2 align-middle text-[10px]"
+                      >
+                        Vote pending
+                      </Badge>
+                    )}
                 </Label>
                 <p className="text-sm text-muted-foreground">
                   {module.description}
@@ -484,6 +504,26 @@ export default function PodModulesManager({
               </button>
             </div>
           )}
+
+          {/* Agent admission vote in progress (governance pods) */}
+          {module.key === 'community_agent_enabled' &&
+            agentVotePending &&
+            !isEnabled && (
+              <div className="mt-3 pt-3 border-t">
+                <p className="text-xs" style={{ color: '#5F5A54' }}>
+                  Admitting an AI agent is before the community for a
+                  7-day vote. The agent turns on automatically if the vote
+                  passes.{' '}
+                  <a
+                    href="/governance"
+                    className="underline font-medium"
+                    style={{ color: '#1F453A' }}
+                  >
+                    View proposals
+                  </a>
+                </p>
+              </div>
+            )}
 
           {/* Hint for modules that create their own tab */}
           {isEnabled && module.createsTab && (

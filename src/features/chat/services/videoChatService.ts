@@ -98,7 +98,9 @@ export class VideoChatService {
       message: `${initiatorName} is calling you`,
       context_type: 'chat',
       context_id: data.id,
-      context_url: `/chat/video/${data.id}`,
+      // There is no per-call page; once the call has rung out the useful
+      // place to land is the DM with the caller (call back from there).
+      context_url: `/chat?dm=${initiatorWallet.toLowerCase()}`,
       priority: 'urgent',
     }).catch((err) => console.warn('Video call notification failed (non-fatal):', err));
 

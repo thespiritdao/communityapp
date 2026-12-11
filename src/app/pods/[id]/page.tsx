@@ -41,8 +41,11 @@ import { PersonalCalendar } from '@/features/events/components/PersonalCalendar'
 import ActiveSurveysBanner from '@/features/surveys/components/ActiveSurveysBanner';
 import { PodConferenceSection } from '@/features/conference/components/PodConferenceSection';
 import { PodPlacesSection } from '@/features/places/components/PodPlacesSection';
+import { AgentOptOutNotice } from '@/features/pods/components/AgentOptOutNotice';
+import { PodVaultLink } from '@/features/passwords/components/PodVaultLink';
 import { LeaderInviteBanner, LeaderInvitesPanel } from '@/features/pods/components/LeaderInvites';
 import { LeavePodButton } from '@/features/pods/components/LeavePodButton';
+import { WearFaceChip } from '@/features/pods/faces/WearFaceChip';
 import '../../../features/home/styles/HomePage.css';
 
 // Lazy load the agreement signing modal (fixes SSR issues)
@@ -56,6 +59,17 @@ interface EligibilityCriterion {
   name: string;
   description?: string;
   required_for_role?: string;
+  agreement_text?: string;
+  agreement_cid?: string;
+}
+
+// What members read and sign: the agreement text (pinned to IPFS under
+// agreement_cid), falling back to description, then title, for criteria
+// created without text. Same rule as AgreementsPanel.
+function agreementBody(criterion: EligibilityCriterion): string {
+  return (
+    criterion.agreement_text?.trim() || criterion.description || criterion.name
+  );
 }
 
 interface AgreementSignature {
@@ -322,13 +336,15 @@ export default function PodDetailPage() {
     }
   }
 
-  function hasUserSigned(agreementName: string): boolean {
+  function hasUserSigned(criterion: EligibilityCriterion): boolean {
     if (!address) return false;
 
+    // Rows store the signed text; older rows stored the title instead.
     return signatures.some(
       (sig) =>
         sig.signer_address.toLowerCase() === address &&
-        sig.accountability_statement.includes(agreementName),
+        (sig.accountability_statement === agreementBody(criterion) ||
+          sig.accountability_statement.includes(criterion.name)),
     );
   }
 
@@ -426,6 +442,11 @@ export default function PodDetailPage() {
               >
                 {pod.status}
               </Badge>
+              {/* Pod Faces: wear this pod's published look (members only;
+                  renders nothing when there is no published face) */}
+              {address && isMember && (
+                <WearFaceChip podId={pod.id} isMember={isMember} />
+              )}
             </CardTitle>
 
             {/* Action Buttons */}
@@ -557,6 +578,15 @@ export default function PodDetailPage() {
             />
           )}
 
+          {/* Member tools: community agent opt-out + password vault link.
+              Each renders nothing unless its module is on for this viewer. */}
+          {id && address && isMember && (
+            <>
+              <AgentOptOutNotice podId={String(id)} isMember={isMember} />
+              <PodVaultLink podId={String(id)} />
+            </>
+          )}
+
           {/* Agreements Section */}
           {agreementCriteria.length > 0 && (
             <div className="space-y-4">
@@ -566,7 +596,7 @@ export default function PodDetailPage() {
               </h3>
 
               {agreementCriteria.map((criterion, index) => {
-                const userHasSigned = hasUserSigned(criterion.name);
+                const userHasSigned = hasUserSigned(criterion);
 
                 return (
                   <Card key={index}>
@@ -756,8 +786,9 @@ export default function PodDetailPage() {
           onClose={() => setSigningAgreement(null)}
           podId={String(id)}
           roleId={signingAgreement.roleId}
-          agreementText={signingAgreement.description || signingAgreement.name}
+          agreementText={agreementBody(signingAgreement)}
           agreementId={signingAgreement.name}
+          agreementCid={signingAgreement.agreement_cid}
           onSigningComplete={handleAgreementSigned}
         />
       )}

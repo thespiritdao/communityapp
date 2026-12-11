@@ -16,6 +16,7 @@ export default function ActiveSurveysBanner({ podId }: ActiveSurveysBannerProps)
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [activeSurveyId, setActiveSurveyId] = useState<string | null>(null);
+  const [submittedSurveyId, setSubmittedSurveyId] = useState<string | null>(null);
 
   useEffect(() => {
     loadActiveSurveys();
@@ -26,14 +27,16 @@ export default function ActiveSurveysBanner({ podId }: ActiveSurveysBannerProps)
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) return;
 
-      const res = await fetch(`/api/pods/${podId}/surveys`, {
+      // ?for=me: the server returns only surveys this viewer can answer now —
+      // active, inside dates, module on, in the audience, not yet answered —
+      // including parent-pod surveys that target this (sub-)pod.
+      const res = await fetch(`/api/pods/${podId}/surveys?for=me`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       if (!res.ok) return;
 
       const data = await res.json();
-      // Filter to active surveys the user hasn't responded to
       const active = (data.surveys || []).filter(
         (s: any) => s.status === 'active' && !s.has_responded,
       );
@@ -46,15 +49,24 @@ export default function ActiveSurveysBanner({ podId }: ActiveSurveysBannerProps)
   }
 
   function handleSurveyComplete() {
+    // Keep the form mounted so the member sees the "Response Submitted"
+    // confirmation; the survey is dropped from the list when they close it.
+    setSubmittedSurveyId(activeSurveyId);
+  }
+
+  function closeSurvey() {
+    if (submittedSurveyId) {
+      setSurveys((prev) => prev.filter((s) => s.id !== submittedSurveyId));
+      setSubmittedSurveyId(null);
+    }
     setActiveSurveyId(null);
-    // Remove the completed survey from the list
-    setSurveys((prev) => prev.filter((s) => s.id !== activeSurveyId));
   }
 
   if (loading || surveys.length === 0) return null;
 
   // If user is taking a survey, show the response form
-  if (activeSurveyId) {
+  const activeSurvey = surveys.find((s) => s.id === activeSurveyId);
+  if (activeSurveyId && activeSurvey) {
     return (
       <div className="space-y-3">
         <div className="flex items-center justify-between">
@@ -65,17 +77,19 @@ export default function ActiveSurveysBanner({ podId }: ActiveSurveysBannerProps)
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setActiveSurveyId(null)}
+            onClick={closeSurvey}
             className="text-gray-500"
           >
             <X className="w-4 h-4" />
           </Button>
         </div>
+        {/* A parent-pod survey shown on a sub-pod page belongs to the parent,
+            so the form talks to the owning pod's routes. */}
         <SurveyResponseForm
           surveyId={activeSurveyId}
-          podId={podId}
+          podId={activeSurvey.pod_id || podId}
           onComplete={handleSurveyComplete}
-          onCancel={() => setActiveSurveyId(null)}
+          onCancel={closeSurvey}
         />
       </div>
     );
