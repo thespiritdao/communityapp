@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { getCurrentSession } from '@/features/identity/utils/serverAuth';
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
@@ -19,7 +19,9 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
  * Must be rendered inside CDPEmbeddedProvider.
  */
 export function PushSubscriptionManager() {
-  const { evmAddress: address } = useEvmAddress();
+  // Canonical wallet, not the per-device CDP wallet: /api/push/subscribe
+  // rejects any user_address that differs from the session's wallet.
+  const address = useUserWallet();
 
   useEffect(() => {
     if (!address) return;

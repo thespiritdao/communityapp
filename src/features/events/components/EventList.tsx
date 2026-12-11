@@ -11,7 +11,7 @@ import { useEvents } from '../hooks/useEvents';
 import { useTokenGatedEvents } from '../hooks/useEventTokenGating';
 import { useBatchEventRegistrationStatus } from '../hooks/useEventRegistrationStatus';
 import type { EventWithStats, EventRegistration } from '../types/event';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 
 interface EventListProps {
   showCreateButton?: boolean;
@@ -36,7 +36,8 @@ export const EventList: React.FC<EventListProps> = ({
   emptyMessage,
   limit,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const [showPastToggle, setShowPastToggle] = useState(showPastEvents);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedEvent, setSelectedEvent] = useState<EventWithStats | null>(

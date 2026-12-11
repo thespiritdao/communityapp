@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   Select,
   SelectContent,
@@ -37,7 +37,7 @@ export function PodTreasurySelector({
   onValueChange,
   className,
 }: PodTreasurySelectorProps) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const [fundDestinations, setFundDestinations] = useState<FundDestination[]>(
     [],
   );

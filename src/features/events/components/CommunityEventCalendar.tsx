@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { useState, useEffect, useMemo } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +44,8 @@ export const CommunityEventCalendar: React.FC<CommunityEventCalendarProps> = ({
   showCreateButton = false,
   onCreateEvent,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read ("signed in?"): the account's wallet, not this device's.
+  const address = useUserWallet();
   const { events, loading: eventsLoading, error: eventsError } = useEvents();
   const {
     visibleEvents,

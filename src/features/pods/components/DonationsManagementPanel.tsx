@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { encodeFunctionData, parseUnits, getAddress } from 'viem';
 import { CheckCircle, Clock, RefreshCw, Coins, ExternalLink } from 'lucide-react';
@@ -86,7 +87,8 @@ interface DonationsManagementPanelProps {
 }
 
 export function DonationsManagementPanel({ canManage }: DonationsManagementPanelProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: gating + minter attribution. The mint itself is sent from this device's smart account (currentUser.evmSmartAccounts).
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
 

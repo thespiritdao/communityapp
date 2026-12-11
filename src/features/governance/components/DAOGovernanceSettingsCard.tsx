@@ -17,7 +17,8 @@
 import * as React from 'react';
 import { createPublicClient, encodeFunctionData, http } from 'viem';
 import { base } from 'viem/chains';
-import { useCurrentUser, useEvmAddress } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   Card,
   CardContent,
@@ -106,7 +107,7 @@ function clamp(v: number, lo: number, hi: number): number {
 export function DAOGovernanceSettingsCard({ canPropose }: Props) {
   const { toast } = useToast();
   const { currentUser } = useCurrentUser();
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // identity: proposer attribution (signer = smart account)
   const { sendUserOperation } = useSendUserOperation();
 
   const [expanded, setExpanded] = React.useState(false);

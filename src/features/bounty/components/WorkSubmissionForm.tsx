@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ export const WorkSubmissionForm: React.FC<WorkSubmissionFormProps> = ({
   onSuccess,
   onCancel,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string>('');
   const [existingSubmission, setExistingSubmission] = useState<any>(null);

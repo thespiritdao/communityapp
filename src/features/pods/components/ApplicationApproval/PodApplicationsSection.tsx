@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -50,7 +50,8 @@ export const PodApplicationsSection: React.FC<PodApplicationsSectionProps> = ({
   isLeader,
   onApplicationSubmit,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const router = useRouter();
   const [applications, setApplications] = useState<Application[]>([]);
   const [userApplication, setUserApplication] = useState<Application | null>(

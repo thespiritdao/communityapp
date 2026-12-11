@@ -5,12 +5,12 @@ import useCartTotal from './useCartTotal';
 import type { ICartProduct } from '../../models';
 import { canUserAccessProductAsync } from '../../services/accessControl';
 import { getUserIdentity } from '@/utils/accessControlUtils';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 
 const useCartProducts = () => {
   const { products, setProducts } = useCartContext();
   const { updateCartTotal } = useCartTotal();
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
 
   // Ensure that quantities are handled as numbers.
   const updateQuantitySafely = (

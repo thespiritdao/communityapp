@@ -2,14 +2,14 @@
 'use client';
 
 import { useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useMarketplaceManagementAccess } from '@/features/marketplace/hooks/useMarketplaceManagementAccess';
 import { ProductManagement } from '../ProductManagement/ProductManagement';
 import { Settings } from 'lucide-react';
 import * as S from './ManageProductsButton.style';
 
 const ManageProductsButton = () => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const { managedPods, isLoading } = useMarketplaceManagementAccess();
   const [isModalOpen, setIsModalOpen] = useState(false);
 

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { encodeFunctionData } from 'viem';
@@ -71,7 +72,10 @@ export function TreasuryManagement({
   allowReadOnly = false,
 }: TreasuryManagementProps) {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
+  // Hybrid: evmAddress (this device) gates the signed send; userWallet is
+  // the identity recorded as the distribution's sender.
   const { evmAddress } = useEvmAddress();
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const publicClient = usePublicClient();
@@ -254,7 +258,7 @@ export function TreasuryManagement({
         tokenInfo.decimals,
         totalTransactionAmount,
         `${totalTransactionAmount} ${tokenInfo.symbol}`,
-        evmAddress ?? undefined, // sender is current user
+        userWallet ?? undefined, // sender is current user (identity wallet)
         recipientAddresses.length === 1 ? recipientAddresses[0] : undefined, // single recipient
         reason || 'Treasury distribution',
         undefined, // sender name - could be fetched from user profile

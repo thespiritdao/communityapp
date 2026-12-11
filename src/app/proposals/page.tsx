@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import type { Address } from 'viem';
 import { base } from 'wagmi/chains';
@@ -81,7 +82,7 @@ export default function ProposalSubmissionPage() {
 
 // Inner page uses the context
 function InnerProposalSubmissionPage() {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // identity: proposer attribution + display
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const isConnected = !!address;

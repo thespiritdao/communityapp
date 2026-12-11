@@ -23,7 +23,8 @@ import {
   ShieldCheck,
   Camera,
 } from 'lucide-react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution } from '@/hooks/useSendUserOperationWithAttribution';
 import { encodeFunctionData, parseUnits } from 'viem';
 import AgentEventDrafts from './AgentEventDrafts';
@@ -101,8 +102,10 @@ export default function PodCommunityAgentManager({
   isManager,
   currentConfig,
 }: PodCommunityAgentManagerProps) {
-  const evmAddress = useEvmAddress();
-  const walletAddress = evmAddress?.evmAddress || '';
+  // Identity: subscriber attribution (server checks it against the session
+  // and pod_leads) and draft ownership. The burn is sent from this device's
+  // smart account (currentUser.evmSmartAccounts).
+  const walletAddress = useUserWallet() || '';
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperationWithAttribution();
   const [config, setConfig] = useState({ ...DEFAULT_CONFIG, ...(currentConfig || {}) });

@@ -1,12 +1,14 @@
 'use client';
 
 /**
- * TourManager — reads the wallet address from CDP and feeds it to TourProvider.
+ * TourManager — reads the user's canonical wallet (useUserWallet, not the
+ * per-device CDP wallet) and feeds it to TourProvider, so tour progress follows
+ * the member across devices.
  * Rendered inside providers.tsx so it has access to all provider contexts.
  * Also renders the global TourOverlay and TourPrompt portals.
  */
 
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { TourProvider } from '@/context/TourContext';
 import { TourOverlay } from './TourOverlay';
 import { TourPrompt } from './TourPrompt';
@@ -16,10 +18,10 @@ interface TourManagerProps {
 }
 
 export function TourManager({ children }: TourManagerProps) {
-  const { evmAddress } = useEvmAddress();
+  const userWallet = useUserWallet();
 
   return (
-    <TourProvider walletAddress={evmAddress}>
+    <TourProvider walletAddress={userWallet}>
       {children}
       <TourOverlay />
       <TourPrompt />

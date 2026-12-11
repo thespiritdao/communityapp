@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useModerationPermissions } from '../hooks/useModerationPermissions';
 import {
   getPendingReports,
@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 export function ReportQueue() {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const { canReviewReports } = useModerationPermissions();
   const [reports, setReports] = useState<PostReport[]>([]);
   const [isLoading, setIsLoading] = useState(true);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { supabase } from '@/utils/supabaseClient';
 import { ProfileModal } from '@/features/identity/components/ProfileModal';
 import Link from 'next/link';
@@ -67,7 +67,7 @@ const PROPOSAL_STATES = [
 ];
 
 export default function VotePage() {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const isConnected = !!address;
   const { forceRefreshParticipation } = useGovernanceParticipation();
   const [proposals, setProposals] = useState<Proposal[]>([]);

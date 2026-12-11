@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient, useWalletClient } from 'wagmi';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,8 @@ interface HatDeactivationControlsProps {
 export const HatDeactivationControls: React.FC<
   HatDeactivationControlsProps
 > = ({ hatId, hatType, podName, onHatStatusChanged }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: admin/wearer checks read the account wallet. Writes are signed by walletClient (this device).
+  const address = useUserWallet();
   const publicClient = usePublicClient();
   const { data: walletClient } = useWalletClient();
   const { toast } = useToast();

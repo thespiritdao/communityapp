@@ -19,6 +19,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { encodeFunctionData, formatEther, parseEther, type Abi, type TransactionReceipt } from 'viem';
@@ -104,7 +105,10 @@ export const BountyPaymentTransaction: React.FC<
   onRefreshData,
 }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
+  // Signer: this device's CDP wallet (tx sender, error simulation).
   const { evmAddress } = useEvmAddress();
+  // Identity: canonical wallet from the JWT (notification sender attribution).
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const publicClient = usePublicClient();
@@ -181,7 +185,7 @@ export const BountyPaymentTransaction: React.FC<
         // Notify bidder (worker who completed the bounty)
         unifiedNotificationService.createNotification({
           recipient_address: bidderAddress,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Payment Released!',
           message: `Payment of ${paymentAmount} ${paymentToken} has been released for "${bountyTitle}". The bounty is complete. 🎉`,
@@ -194,7 +198,7 @@ export const BountyPaymentTransaction: React.FC<
         // Notify creator
         unifiedNotificationService.createNotification({
           recipient_address: creatorAddress,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Bounty Completed',
           message: `Bounty "${bountyTitle}" has been completed and payment of ${paymentAmount} ${paymentToken} has been released.`,
@@ -217,7 +221,7 @@ export const BountyPaymentTransaction: React.FC<
           notificationPromises.push(
             unifiedNotificationService.createNotification({
               recipient_address: bidData.reviewer_address,
-              sender_address: evmAddress!,
+              sender_address: userWallet!,
               notification_type: 'bounty_update',
               title: 'Bounty Completed',
               message: `A bounty you reviewed ("${bountyTitle}") has been completed and payment released.`,
@@ -233,7 +237,7 @@ export const BountyPaymentTransaction: React.FC<
           notificationPromises.push(
             unifiedNotificationService.createNotification({
               recipient_address: bidData.final_approver_address,
-              sender_address: evmAddress!,
+              sender_address: userWallet!,
               notification_type: 'bounty_update',
               title: 'Bounty Completed',
               message: `A bounty you approved ("${bountyTitle}") has been completed and payment released.`,
@@ -274,7 +278,7 @@ export const BountyPaymentTransaction: React.FC<
             const excludeAddresses = new Set([
               creatorAddress.toLowerCase(),
               bidderAddress.toLowerCase(),
-              evmAddress?.toLowerCase(),
+              userWallet,
             ]);
 
             for (const member of allMembers) {
@@ -282,7 +286,7 @@ export const BountyPaymentTransaction: React.FC<
                 notificationPromises.push(
                   unifiedNotificationService.createNotification({
                     recipient_address: member,
-                    sender_address: evmAddress!,
+                    sender_address: userWallet!,
                     notification_type: 'bounty_update',
                     title: 'Pod Bounty Completed',
                     message: `A bounty in your pod ("${bountyTitle}") has been completed.`,

@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -16,7 +16,8 @@ interface PodDeletionDebuggerProps {
 export const PodDeletionDebugger: React.FC<PodDeletionDebuggerProps> = ({
   pod,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const [authInfo, setAuthInfo] = useState<any>(null);
   const [testResults, setTestResults] = useState<any>({});
   const [isLoading, setIsLoading] = useState(false);

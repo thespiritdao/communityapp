@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card } from '@/components/ui/card';
 import { supabase } from '@/utils/supabaseClient';
 import { ApplicationApprovalCard } from './ApplicationApprovalCard';
@@ -32,7 +32,8 @@ export const ApplicationsPanel: React.FC<ApplicationsPanelProps> = ({
   podId,
   canManageMembers,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
   const [membershipHatId, setMembershipHatId] = useState<string | null>(null);

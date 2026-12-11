@@ -4,7 +4,7 @@ import { PODS } from '@/config/deployment';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { getAuthHeaders } from '@/lib/authHeaders';
 
 /**
@@ -19,7 +19,8 @@ import { getAuthHeaders } from '@/lib/authHeaders';
  * - Manual verification is needed
  */
 export default function SyncPodMembersPage() {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const [podId, setPodId] = useState(PODS.governance ?? ''); // Default to the governance (executive) pod
   const [syncing, setSyncing] = useState(false);
   const [result, setResult] = useState<any>(null);

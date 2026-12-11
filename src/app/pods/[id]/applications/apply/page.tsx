@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useEvmAddress, useSignEvmMessage, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useSignEvmMessage, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -38,7 +39,9 @@ interface ExistingApplication {
 export default function ApplyToPodPage() {
   const { id: podId } = useParams();
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: applicant attribution + "already applied?". The signature
+  // itself comes from this device's CDP account (currentUser.evmAccounts).
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { signEvmMessage } = useSignEvmMessage();
   const { toast } = useToast();

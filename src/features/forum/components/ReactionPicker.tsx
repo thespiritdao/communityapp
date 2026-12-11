@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   getReactionSummary,
   toggleReaction,
@@ -23,7 +23,7 @@ export function ReactionPicker({
   threadId,
   onReactionChange,
 }: ReactionPickerProps) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const [reactions, setReactions] = useState<ReactionSummary[]>([]);
   const [showPicker, setShowPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(true);

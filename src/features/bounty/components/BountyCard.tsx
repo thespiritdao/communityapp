@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Lock, Shield, Globe } from 'lucide-react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { checkPodFeatureAccess } from '@/utils/podFeatureAccess';
 import { useTokenBalances } from '@/context/TokenBalancesContext';
 import type { BountyTokenGating } from '../types/bounty';
@@ -41,7 +41,7 @@ export const BountyCard: React.FC<BountyCardProps> = ({
   required_pod_id,
   onBid,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const { balances: tokenBalances } = useTokenBalances();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
   const [isCheckingAccess, setIsCheckingAccess] = useState(false);

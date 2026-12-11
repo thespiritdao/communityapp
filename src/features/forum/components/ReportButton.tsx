@@ -3,7 +3,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { submitReport } from '../services/ModerationService';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,7 +34,7 @@ export function ReportButton({
   targetId,
   threadId,
 }: ReportButtonProps) {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet(); // canonical identity, not this device's CDP wallet
   const [isOpen, setIsOpen] = useState(false);
   const [reportType, setReportType] = useState<
     'spam' | 'abuse' | 'off-topic' | 'harassment' | 'other'

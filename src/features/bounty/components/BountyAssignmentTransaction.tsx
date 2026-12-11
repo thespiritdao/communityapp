@@ -21,6 +21,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { encodeFunctionData, type Abi, type TransactionReceipt } from 'viem';
@@ -108,7 +109,10 @@ export const BountyAssignmentTransaction: React.FC<
   onComplete,
 }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
+  // Signer: this device's CDP wallet (tx sender, error simulation).
   const { evmAddress } = useEvmAddress();
+  // Identity: canonical wallet from the JWT (notification sender attribution).
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const publicClient = usePublicClient();
@@ -229,7 +233,7 @@ export const BountyAssignmentTransaction: React.FC<
         // Notify bidder
         unifiedNotificationService.createNotification({
           recipient_address: bidderAddress,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Bid Approved & Bounty Assigned!',
           message: `Your bid has been approved and the bounty has been assigned to you. Funds are now in escrow.`,
@@ -242,7 +246,7 @@ export const BountyAssignmentTransaction: React.FC<
         // Notify technical reviewer
         unifiedNotificationService.createNotification({
           recipient_address: reviewer,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Technical Reviewer Assignment',
           message: `You have been assigned as Technical Reviewer for a bounty.`,
@@ -255,7 +259,7 @@ export const BountyAssignmentTransaction: React.FC<
         // Notify final approver
         unifiedNotificationService.createNotification({
           recipient_address: approver,
-          sender_address: evmAddress!,
+          sender_address: userWallet!,
           notification_type: 'bounty_update',
           title: 'Final Approver Assignment',
           message: `You have been assigned as Final Approver for a bounty.`,
@@ -298,7 +302,7 @@ export const BountyAssignmentTransaction: React.FC<
             otherBids.map((rejectedBid) =>
               unifiedNotificationService.createNotification({
                 recipient_address: rejectedBid.bidder_address,
-                sender_address: evmAddress!,
+                sender_address: userWallet!,
                 notification_type: 'bounty_update',
                 title: 'Bid Not Selected',
                 message: `Your bid on "${bountyTitle}" was not selected. Another applicant has been chosen. Thank you for your interest!`,

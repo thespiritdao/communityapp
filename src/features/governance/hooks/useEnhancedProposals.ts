@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient } from 'wagmi';
 import { useProposalsV3 } from './useProposalsV3'; // ✅ V3: Database-first architecture
 import { PodGovernanceService } from '@/features/pods/services/podGovernanceService';
@@ -69,7 +69,7 @@ const HATS_ABI = [
 ] as const;
 
 export const useEnhancedProposals = () => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const publicClient = usePublicClient();
   // ✅ V3: Using database-first architecture for 90% faster load times
   const { data: onChainProposals = [], isLoading: proposalsLoading, ...onChainQuery } = useProposalsV3();

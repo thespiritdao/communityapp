@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { encodeFunctionData } from 'viem';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -45,7 +46,8 @@ interface PodContractCreatorProps {
 }
 
 export function PodContractCreator({ onPodCreated }: PodContractCreatorProps) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: the default pod lead is the account wallet. Txs are sent from this device's smart account.
+  const address = useUserWallet();
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
   const [step, setStep] = useState<'propose' | 'activate'>('propose');

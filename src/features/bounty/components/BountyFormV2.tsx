@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { ensureAuthToken } from '@/lib/authHeaders';
 import { parseEther, encodeFunctionData, createPublicClient, http } from 'viem';
@@ -79,6 +80,9 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
 
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
   const { evmAddress } = useEvmAddress();
+  // Identity: canonical wallet from the JWT (attribution sent to the DB/API).
+  // evmAddress above is only this device's signer.
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
 
@@ -255,7 +259,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
         requirements: formData.requirements.filter((r) => r.trim()),
         questions: formData.questions.filter((q) => q.trim()),
         work_requirements: formData.work_requirements.filter((w) => w.trim()),
-        creator_address: evmAddress,
+        creator_address: userWallet,
         timestamp: Date.now(),
       };
 
@@ -669,7 +673,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
             body: JSON.stringify({
               bountyId,
               transactionHash: receipt.transactionHash,
-              creator: evmAddress,
+              creator: userWallet,
               value: currentFormData.value.amount,
               estimatedHours: currentFormData.estimatedHours,
               token: tokenAddress,
@@ -743,7 +747,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
           body: JSON.stringify({
             bountyId: null, // Will be updated when transaction confirms
             transactionHash: userOpHash, // User operation hash
-            creator: evmAddress,
+            creator: userWallet,
             value: currentFormData.value.amount,
             estimatedHours: currentFormData.estimatedHours,
             token: tokenAddress,
@@ -828,7 +832,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
     } finally {
       setIsTransactionPending(false); // EXACT FAUCET PATTERN
     }
-  }, [evmAddress, currentUser, transactionCalls, sendUserOperation, ipfsHash, router, managablePods]);
+  }, [evmAddress, userWallet, currentUser, transactionCalls, sendUserOperation, ipfsHash, router, managablePods]);
 
   // Update array fields
   const updateArrayField = (

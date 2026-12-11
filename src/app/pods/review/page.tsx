@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ExecPodReviewPanel } from '@/features/pods/components/ExecPodReviewPanel';
@@ -13,7 +13,8 @@ import { base } from 'viem/chains';
 
 export default function PodReviewPage() {
   const router = useRouter();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: the exec hat is worn by the account's canonical wallet.
+  const address = useUserWallet();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { usePublicClient } from 'wagmi';
 import DAOGovernorABI from '@/abis/DAO_GovernorABI.json';
 import { decodeEventLog, type AbiEvent } from 'viem';
@@ -27,7 +27,7 @@ export default function ProposalDetailPage() {
   const params = useParams();
   const router = useRouter();
   const id = typeof params.id === 'string' ? params.id : '';
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const publicClient = usePublicClient();
 
   const [proposal, setProposal] = useState<ProposalDetail | null>(null);

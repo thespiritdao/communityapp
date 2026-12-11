@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useReadContract } from 'wagmi';
 import { parseEther, formatEther, createPublicClient, http } from 'viem';
 import { base } from 'viem/chains';
@@ -84,7 +84,7 @@ export interface UseBountyV2Return {
 }
 
 export const useBountyV2 = (): UseBountyV2Return => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

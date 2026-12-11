@@ -1,6 +1,7 @@
 import { getCurrentSession } from '@/features/identity/utils/serverAuth';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { EventService } from '../lib/supabase';
 import { supabase } from '../../../utils/supabaseClient';
 import type {
@@ -86,7 +87,9 @@ export function useEvent(eventId: string | null) {
 }
 
 export function useCreateEvent() {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: the creator is the account (the service stamps creator_address
+  // from user_profiles), not this device's wallet.
+  const address = useUserWallet();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -154,7 +157,10 @@ export function useEventRegistrations(eventId: string | null) {
 }
 
 export function useEventRegistration(eventId: string | null) {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity: the account's wallet. A registration row is stored under the
+  // wallet of the device it was made on, so reads cover every linked wallet.
+  const address = useUserWallet();
+  const { evmAddress: deviceAddress } = useEvmAddress();
   const [registration, setRegistration] = useState<EventRegistration | null>(
     null,
   );
@@ -168,7 +174,16 @@ export function useEventRegistration(eventId: string | null) {
     try {
       setLoading(true);
       setError(null);
-      const data = await EventService.getUserRegistration(eventId, address);
+      const all = await EventService.getMyRegistrations(address, deviceAddress);
+      const isActive = (r: EventRegistration) =>
+        ['registered', 'checked_in', 'completed'].includes(
+          r.registration_status || '',
+        );
+      let data: EventRegistration | null = null;
+      for (const reg of all) {
+        if (reg.event_id !== eventId) continue;
+        if (!data || (isActive(reg) && !isActive(data))) data = reg;
+      }
       setRegistration(data);
     } catch (err) {
       setError(
@@ -177,7 +192,7 @@ export function useEventRegistration(eventId: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [eventId, address]);
+  }, [eventId, address, deviceAddress]);
 
   const registerForEvent = useCallback(
     async (paymentAmount?: string, paymentToken?: string): Promise<boolean> => {
@@ -370,7 +385,8 @@ export function useEventAgendas(eventId: string | null) {
 }
 
 export function useUserEvents() {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const [events, setEvents] = useState<EventWithStats[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -405,7 +421,6 @@ export function useUserEvents() {
 }
 
 export function useEventActions(eventId: string | null) {
-  const { evmAddress: address } = useEvmAddress();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

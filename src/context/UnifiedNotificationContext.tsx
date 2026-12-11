@@ -8,7 +8,7 @@ import {
   useEffect,
   useCallback,
 } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import {
   unifiedNotificationService,
   type UnifiedNotification,
@@ -68,7 +68,8 @@ interface UnifiedNotificationProviderProps {
 export const UnifiedNotificationProvider: React.FC<
   UnifiedNotificationProviderProps
 > = ({ children }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Notifications are addressed to the canonical wallet, not this device's.
+  const address = useUserWallet();
 
   // State
   const [notifications, setNotifications] = useState<UnifiedNotification[]>([]);

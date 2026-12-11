@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import {
   Card,
@@ -43,7 +43,7 @@ interface DisputeManagementDashboardProps {
 export const DisputeManagementDashboard: React.FC<
   DisputeManagementDashboardProps
 > = ({ disputeId, onClose }) => {
-  const { evmAddress: address } = useEvmAddress();
+  const address = useUserWallet();
 
   // State
   const [dispute, setDispute] = useState<any>(null);

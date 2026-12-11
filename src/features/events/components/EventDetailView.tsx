@@ -32,7 +32,7 @@ import {
 import { useEventAgendas } from '../hooks/useEvents';
 import { useEventAccess } from '../hooks/useEventTokenGating';
 import { useEventRegistrationStatus } from '../hooks/useEventRegistrationStatus';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import Link from 'next/link';
 import { useState as useStateForProfile, useEffect } from 'react';
 import { EventService } from '../lib/supabase';
@@ -46,7 +46,8 @@ interface EventDetailViewProps {
 export const EventDetailView: React.FC<EventDetailViewProps> = ({
   eventId,
 }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account's wallet, not this device's signing wallet.
+  const address = useUserWallet();
   const {
     event,
     loading: eventLoading,
@@ -656,10 +657,13 @@ export const EventDetailView: React.FC<EventDetailViewProps> = ({
 
                           setCancellingRegistration(true);
                           try {
+                            // Cancel the row itself: it is stored under the
+                            // wallet of the device it was made on, which may
+                            // not be the account wallet.
                             const success =
                               await EventService.cancelEventRegistration(
                                 event.id,
-                                address,
+                                effectiveRegistration?.user_address ?? address,
                               );
                             if (success) {
                               alert('Registration cancelled successfully');

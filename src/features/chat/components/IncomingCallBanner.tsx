@@ -8,14 +8,15 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { Phone, PhoneOff } from 'lucide-react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { supabase } from '@/utils/supabaseClient';
 import { VideoChatService, type VideoCallSession } from '../services/videoChatService';
 import { VideoCallModal } from './VideoCallModal';
 import type { UserProfile } from '@/features/identity/types';
 
 export const IncomingCallBanner: React.FC = () => {
-  const { evmAddress: address } = useEvmAddress();
+  // Calls are addressed to the canonical wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const [incomingCall, setIncomingCall] = useState<VideoCallSession | null>(null);
   const [callerProfile, setCallerProfile] = useState<UserProfile | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet, useSigningWallet } from '@/hooks/useUserWallet';
 import { usePublicClient, useWalletClient } from 'wagmi';
 import { HATS_CONFIG, POD_TO_LEADER_HAT } from '../utils/podLeaderHats';
 import { logHatTransaction, logHatError } from '../services/hatErrorService';
@@ -67,7 +67,9 @@ interface HatPermissions {
 }
 
 export function useHatPermissions(allPods: Pod[]): HatPermissions {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: hats are worn by the account's canonical wallet, not by
+  // this device's CDP wallet (which differs on every device).
+  const address = useUserWallet();
   const publicClient = usePublicClient();
 
   const [permissions, setPermissions] = useState<{
@@ -348,7 +350,8 @@ export function useHatPermissions(allPods: Pod[]): HatPermissions {
  * Uses proper contract integration instead of prediction
  */
 export function useManagerHatCreation() {
-  const { evmAddress: address } = useEvmAddress();
+  // Signer: this device's wallet (the wagmi walletClient signs createHat).
+  const { addressOriginal: address } = useSigningWallet();
   const publicClient = usePublicClient();
   const { data: walletClient } = useWalletClient();
   const [pendingTransaction, setPendingTransaction] = useState<string | null>(

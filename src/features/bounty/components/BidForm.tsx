@@ -23,7 +23,8 @@ import {
 import { CalendarIcon, Plus, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { usePublicClient } from 'wagmi';
 import { encodeFunctionData } from 'viem';
@@ -93,7 +94,9 @@ export const BidForm: React.FC<BidFormProps> = ({
   isEditing = false,
 }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
-  const { evmAddress } = useEvmAddress();
+  // Identity wallet (canonical, from JWT): bidder attribution + gating. The bid
+  // itself is signed by this device's smart account (currentUser.evmSmartAccounts[0]).
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
   const publicClient = usePublicClient();
@@ -131,13 +134,13 @@ export const BidForm: React.FC<BidFormProps> = ({
       bountyId: bounty.id,
       onchain_id: bounty.onchain_id,
       hasOnchainId: !!bounty.onchain_id,
-      walletAddress: evmAddress,
-      hasWallet: !!evmAddress,
+      walletAddress: userWallet,
+      hasWallet: !!userWallet,
       isUploading,
       ipfsHash,
-      buttonDisabled: isUploading || !bounty.onchain_id || !evmAddress,
+      buttonDisabled: isUploading || !bounty.onchain_id || !userWallet,
     });
-  }, [bounty.onchain_id, evmAddress, isUploading, ipfsHash]);
+  }, [bounty.onchain_id, userWallet, isUploading, ipfsHash]);
 
   // Fallback transaction monitoring - Poll for receipt if callback doesn't fire within 30 seconds
   React.useEffect(() => {
@@ -257,7 +260,7 @@ export const BidForm: React.FC<BidFormProps> = ({
     e.preventDefault();
     console.log('🔍 Prepare Bid button clicked');
 
-    if (!evmAddress) {
+    if (!userWallet) {
       console.error('❌ No wallet connected');
       setUploadError('Please connect your wallet first');
       return;
@@ -338,14 +341,14 @@ export const BidForm: React.FC<BidFormProps> = ({
         paymentDetails: formData.paymentDetails,
         additionalNotes: formData.additionalNotes,
         answers: formData.answers,
-        bidder_address: evmAddress,
+        bidder_address: userWallet,
         bounty_id: bounty.id,
         timestamp: Date.now(),
       };
 
       console.log('📤 Uploading bid to IPFS...', {
         bounty_id: bounty.id,
-        bidder: evmAddress,
+        bidder: userWallet,
       });
       const hash = await uploadBidToIPFS(metadata);
       setIpfsHash(hash);
@@ -365,9 +368,9 @@ export const BidForm: React.FC<BidFormProps> = ({
   // Step 2: Submit bid on-chain via CDP Smart Account
   const handleSubmitBidTransaction = async () => {
     // EXACT FAUCET PATTERN: Simple validation matching faucet
-    if (!evmAddress || !currentUser?.evmSmartAccounts?.[0]) {
+    if (!userWallet || !currentUser?.evmSmartAccounts?.[0]) {
       console.error('❌ Missing requirements for bid submission:', {
-        hasAddress: !!evmAddress,
+        hasAddress: !!userWallet,
         hasSmartAccount: !!currentUser?.evmSmartAccounts?.[0],
       });
       setUploadError('Smart Wallet not properly configured');
@@ -962,7 +965,7 @@ export const BidForm: React.FC<BidFormProps> = ({
           )}
 
           {/* Wallet not connected warning */}
-          {!evmAddress && (
+          {!userWallet && (
             <div
               className="px-4 py-3 rounded"
               style={{
@@ -995,7 +998,7 @@ export const BidForm: React.FC<BidFormProps> = ({
               /* Step 1: Prepare Bid (Upload to IPFS) */
               <Button
                 type="submit"
-                disabled={isUploading || !bounty.onchain_id || !evmAddress}
+                disabled={isUploading || !bounty.onchain_id || !userWallet}
                 className="flex-1 bounty-btn primary"
                 style={{ backgroundColor: '#2F5D50', color: '#FFFFFF' }}
               >
@@ -1003,7 +1006,7 @@ export const BidForm: React.FC<BidFormProps> = ({
               </Button>
             ) : (
               /* Step 2: Submit Bid On-Chain via CDP Smart Account */
-              evmAddress && currentUser?.evmSmartAccounts?.[0] ? (
+              userWallet && currentUser?.evmSmartAccounts?.[0] ? (
                 <Button
                   onClick={handleSubmitBidTransaction}
                   disabled={isTransactionPending || isProcessingTransaction}
@@ -1039,7 +1042,7 @@ export const BidForm: React.FC<BidFormProps> = ({
                     Smart Account. Please check your connection.
                   </p>
                   <div className="mt-2 text-xs" style={{ color: '#8B3A3A' }}>
-                    Address: {evmAddress ? '✓' : '✗'} | Smart Account:{' '}
+                    Address: {userWallet ? '✓' : '✗'} | Smart Account:{' '}
                     {currentUser?.evmSmartAccounts?.[0] ? '✓' : '✗'}
                   </div>
                 </div>

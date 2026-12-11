@@ -7,7 +7,8 @@ import {
   useBlockNumber,
   useWaitForTransactionReceipt,
 } from 'wagmi';
-import { useCurrentUser, useEvmAddress } from '@coinbase/cdp-hooks';
+import { useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { useQueryClient } from '@tanstack/react-query';
 import { base } from 'viem/chains';
@@ -242,7 +243,10 @@ export function CreateProposalForm({
 }: CreateProposalFormProps): React.ReactElement {
   const { currentUser } = useCurrentUser();
   const { sendUserOperation } = useSendUserOperation();
-  const { evmAddress: address } = useEvmAddress();
+  // Identity wallet (canonical, from JWT) for balances, delegation checks and
+  // attribution. The proposal itself is signed by this device's smart account
+  // (currentUser.evmSmartAccounts[0]).
+  const address = useUserWallet();
   const chainId = useChainId();
   const { toast } = useToast();
   const queryClient = useQueryClient();

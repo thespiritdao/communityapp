@@ -2,7 +2,7 @@
 
 import type React from 'react';
 import { useState, useEffect } from 'react';
-import { useEvmAddress } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,7 +33,8 @@ interface GovernanceProposalModalProps {
 export const GovernanceProposalModal: React.FC<
   GovernanceProposalModalProps
 > = ({ pod, proposalType, isOpen, onClose, onProposalCreated }) => {
-  const { evmAddress: address } = useEvmAddress();
+  // Identity read: the account wallet, not this device's CDP wallet.
+  const address = useUserWallet();
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<any>({});
@@ -335,7 +336,9 @@ export const GovernanceProposalModal: React.FC<
                           {proposal.required_approvals} approvals
                         </Badge>
                         <div className="flex gap-2">
-                          {!proposal.current_approvals.includes(address!) && (
+                          {!proposal.current_approvals.some(
+                            (a) => a.toLowerCase() === address,
+                          ) && (
                             <>
                               <Button
                                 size="sm"

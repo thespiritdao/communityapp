@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { useEvmAddress, useCurrentUser } from '@coinbase/cdp-hooks';
+import { useUserWallet } from '@/hooks/useUserWallet';
 import { useSendUserOperationWithAttribution as useSendUserOperation } from '@/hooks/useSendUserOperationWithAttribution';
 import { encodeFunctionData, type Abi } from 'viem';
 import { Loader2 } from 'lucide-react';
@@ -39,6 +40,9 @@ export const BountyCancellationDialog: React.FC<
 > = ({ bounty, open, onOpenChange, onSuccess }) => {
   // CDP Smart Account hooks - EXACT FAUCET PATTERN
   const { evmAddress } = useEvmAddress();
+  // Identity: canonical wallet from the JWT (attribution sent to the DB/API).
+  // evmAddress above is only this device's signer.
+  const userWallet = useUserWallet();
   const { sendUserOperation } = useSendUserOperation();
   const { currentUser } = useCurrentUser();
 
@@ -50,7 +54,7 @@ export const BountyCancellationDialog: React.FC<
 
   // Sync database AFTER successful on-chain cancellation
   const syncDatabaseAfterCancellation = async (transactionHash: string) => {
-    if (!evmAddress) return;
+    if (!userWallet) return;
 
     try {
       setIsSyncing(true);
@@ -64,7 +68,7 @@ export const BountyCancellationDialog: React.FC<
         body: JSON.stringify({
           bountyId: bounty.id,
           onchainId: bounty.onchain_id,
-          cancelerAddress: evmAddress,
+          cancelerAddress: userWallet,
           cancellationReason: cancellationReason.trim(),
           transactionHash,
         }),
