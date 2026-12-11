@@ -29,9 +29,9 @@ The agent is the one entity in the community subject to a recurring existential 
 
 ## What the agent is made of
 
-Each agent's knowledge comes from sources your pod controls: uploaded documents, optionally the pod's own forum discourse, and (for Temporal Naturalism) the shared philosophy library. The **"What the agent is made of"** panel in your pod's agent settings shows every source.
+Each agent's knowledge comes from sources your pod controls: uploaded documents, optionally the pod's own forum discourse, and (for Temporal Naturalism) the shared philosophy library. The **"What the agent is made of"** panel in the pod's **AI Agent** tab (Manage menu) shows every source.
 
-Your words are yours: if a pod ingests its forum discourse, you can click **"Keep my words out"** — your posts are excluded and anything previously derived from them is deleted. The agent also never learns *who* said what; its sources carry no author identity.
+Your words are yours: when a pod has an active agent, its pod page shows a small **Community agent** notice to members, with a **"Keep my words out"** button. Tap it and your forum posts are excluded from every agent's sources and anything previously derived from them is deleted; tap **Opt back in** to undo. The choice is personal and applies across all pods. The agent also never learns *who* said what; its sources carry no author identity.
 
 ## Safeguards
 

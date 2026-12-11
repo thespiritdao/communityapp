@@ -124,6 +124,13 @@ function NotificationCard({
       ) {
         return buildProposalUrl(notification.context_id);
       }
+      // Old video-call rows point at /chat/video/<session id>, a page that
+      // never existed. Send them to the DM with the caller instead.
+      if (notification.context_url.startsWith('/chat/video/')) {
+        return notification.sender_address
+          ? `/chat?dm=${notification.sender_address.toLowerCase()}`
+          : '/chat';
+      }
       return notification.context_url;
     }
 

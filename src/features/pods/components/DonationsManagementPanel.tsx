@@ -218,7 +218,9 @@ export function DonationsManagementPanel({ canManage }: DonationsManagementPanel
 
       const confirmRes = await fetch('/api/donations/mint/confirm', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // ensureAuthHeaders re-establishes a lapsed Supabase session so the
+        // record of an on-chain mint isn't lost to a 401.
+        headers: { 'Content-Type': 'application/json', ...(await ensureAuthHeaders()) },
         body: JSON.stringify({ donationId: donation.id, userOpHash, minter: address }),
       });
       if (!confirmRes.ok) {

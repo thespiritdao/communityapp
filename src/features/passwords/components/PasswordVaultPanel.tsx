@@ -80,7 +80,9 @@ export function PasswordVaultPanel({
     try {
       const [entryList, grantList, rotationList] = await Promise.all([
         listEntries(podId),
-        isManager ? getPendingGrants(podId) : Promise.resolve([]),
+        // Managers get the whole queue; everyone else gets only their own
+        // pending rows (server-side filter), used for the waiting notice.
+        getPendingGrants(podId),
         getRotationJobs(podId),
       ]);
       setEntries(entryList);
@@ -257,6 +259,17 @@ export function PasswordVaultPanel({
         />
       )}
 
+      {!isManager && grants.length > 0 && (
+        <Card
+          className="p-4 text-xs"
+          style={{ backgroundColor: '#FAF4EC', color: '#5F5A54' }}
+        >
+          {grants.length} entr{grants.length === 1 ? 'y is' : 'ies are'}{' '}
+          waiting to be shared with you. A pod manager needs to open the
+          vault and press &ldquo;Grant all&rdquo;.
+        </Card>
+      )}
+
       {rotations.length > 0 && (
         <Card
           className="p-4 border-2"
@@ -277,16 +290,19 @@ export function PasswordVaultPanel({
                 re-encrypt every entry so future updates aren't readable
                 by them. Past values they've already seen remain known to
                 them — that's irrecoverable.
+                {!isManager && ' A pod manager needs to run the rotation.'}
               </p>
             </div>
-            <Button
-              onClick={handleRunRotation}
-              disabled={rotationRunning}
-              variant="outline"
-            >
-              <ArrowDownUp className="h-4 w-4 mr-1" />
-              {rotationRunning ? 'Rotating…' : 'Rotate now'}
-            </Button>
+            {isManager && (
+              <Button
+                onClick={handleRunRotation}
+                disabled={rotationRunning}
+                variant="outline"
+              >
+                <ArrowDownUp className="h-4 w-4 mr-1" />
+                {rotationRunning ? 'Rotating…' : 'Rotate now'}
+              </Button>
+            )}
           </div>
         </Card>
       )}
@@ -341,7 +357,9 @@ export function PasswordVaultPanel({
         <Card className="p-6 text-center text-sm" style={{ color: '#5F5A54' }}>
           {search
             ? 'No entries match your search.'
-            : 'No password entries yet. Add one to get started.'}
+            : isManager
+              ? 'No password entries yet. Add one to get started.'
+              : 'No password entries have been shared in this vault yet.'}
         </Card>
       ) : (
         <div className="grid gap-3">

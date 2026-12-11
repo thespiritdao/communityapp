@@ -211,6 +211,16 @@ function IdentityPageContent() {
       {/* Invite Friends — unified: personal link + pod-enroll link + email */}
       <InviteFriendsSection walletAddress={address} />
 
+      {/* My Activity — everything you've done, in one list */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
+        <a
+          href="/my-activity"
+          style={{ color: '#2F5D50', fontWeight: 600, fontSize: '15px', textDecoration: 'underline' }}
+        >
+          See my activity →
+        </a>
+      </div>
+
       <div
         className="form-buttons"
         style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}

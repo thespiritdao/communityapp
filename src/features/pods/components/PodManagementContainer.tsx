@@ -47,6 +47,7 @@ import { usePodManagementState } from '../hooks/usePodManagementState';
 import { usePodManagementHandlers } from '../hooks/usePodManagementHandlers';
 import { useIsPodLeader } from '@/hooks/usePodPermission';
 import { useDatabaseFirstPermissions } from '@/hooks/useDatabaseFirstPermissions';
+import { useHybridPodPermission } from '@/hooks/useHybridPodPermission';
 import '../styles/tab-navigation.css';
 
 interface PodManagementContainerProps {
@@ -75,6 +76,7 @@ const TabContent = React.memo<{
   canViewTreasury: boolean;
   canManageAgent: boolean;
   canManagePasswords: boolean;
+  canOpenPasswords: boolean;
   canManageSurveys: boolean;
   isExecPod: boolean;
   onRemoveMember?: (address: string, requiresVote: boolean) => void;
@@ -96,6 +98,7 @@ const TabContent = React.memo<{
     canViewTreasury,
     canManageAgent,
     canManagePasswords,
+    canOpenPasswords,
     canManageSurveys,
     isExecPod,
     onRemoveMember,
@@ -255,6 +258,9 @@ const TabContent = React.memo<{
         );
 
       case 'passwords':
+        // Same gate as the tab itself, so ?tab=passwords can't open the
+        // vault for someone the tab is hidden from.
+        if (!canOpenPasswords) return null;
         return (
           <div className="p-6">
             <PasswordVaultPanel
@@ -285,6 +291,7 @@ const TabNavigation = React.memo<{
   canViewTreasury: boolean;
   canManageAgent: boolean;
   canManagePasswords: boolean;
+  canOpenPasswords: boolean;
   canManageSurveys: boolean;
   subPodsEnabled?: boolean;
   isExecPod?: boolean;
@@ -302,6 +309,7 @@ const TabNavigation = React.memo<{
     canViewTreasury,
     canManageAgent,
     canManagePasswords,
+    canOpenPasswords,
     canManageSurveys,
     subPodsEnabled = false,
     isExecPod = false,
@@ -407,11 +415,11 @@ const TabNavigation = React.memo<{
           mobileLabel: 'Vault',
           icon: KeyRound,
           badge: null,
-          // Visible when the module is on AND the caller has either
-          // passwordsManage (non-leader managers) or general leader
-          // access. Read-only members still reach the vault via the
-          // module's own permission checks inside the panel.
-          enabled: passwordsEnabled && (canManagePasswords || canManageMembers),
+          // Visible when the module is on AND the caller holds
+          // passwordsAccess (every role once the add-on is enabled),
+          // passwordsManage, or general leader access. Non-managers get
+          // the read-only vault; manager controls stay hidden inside it.
+          enabled: canOpenPasswords,
         },
         {
           id: 'pod_settings',
@@ -430,7 +438,7 @@ const TabNavigation = React.memo<{
           enabled: canManageMembers,
         },
       ],
-      [memberCount, leaderCount, canManageMembers, canManageTreasury, canViewTreasury, canManageAgent, canManagePasswords, canManageSurveys, subPodsEnabled, isExecPod, surveysEnabled, agentEnabled, passwordsEnabled],
+      [memberCount, leaderCount, canManageMembers, canManageTreasury, canViewTreasury, canManageAgent, canManagePasswords, canOpenPasswords, canManageSurveys, subPodsEnabled, isExecPod, surveysEnabled, agentEnabled, passwordsEnabled],
     );
 
     // Add a small loading state to prevent layout shift
@@ -695,6 +703,17 @@ export const PodManagementContainer = React.memo<PodManagementContainerProps>(
       });
     }, [podId]);
 
+    // Password Vault: every role gets passwordsAccess when the add-on is
+    // enabled, so ordinary members can open the vault tab (read entries,
+    // set up access, see pending grants). Server routes enforce the rest.
+    const { hasPermission: canAccessPasswords } = useHybridPodPermission(
+      podId,
+      'passwordsAccess',
+    );
+    const canOpenPasswords =
+      passwordsEnabled &&
+      (canAccessPasswords || canManagePasswords || canManageMembers);
+
     // Callback for when a module is toggled inside PodModulesManager
     const handleModuleToggle = React.useCallback((moduleKey: string, enabled: boolean) => {
       if (moduleKey === 'surveys_enabled') setSurveysEnabled(enabled);
@@ -719,6 +738,7 @@ export const PodManagementContainer = React.memo<PodManagementContainerProps>(
             canViewTreasury={canViewTreasury}
             canManageAgent={canManageAgent}
             canManagePasswords={canManagePasswords}
+            canOpenPasswords={canOpenPasswords}
             canManageSurveys={canManageSurveys}
             subPodsEnabled={subPodsEnabled}
             isExecPod={isExecPod}
@@ -742,6 +762,7 @@ export const PodManagementContainer = React.memo<PodManagementContainerProps>(
             canViewTreasury={canViewTreasury}
             canManageAgent={canManageAgent}
             canManagePasswords={canManagePasswords}
+            canOpenPasswords={canOpenPasswords}
             canManageSurveys={canManageSurveys}
             isExecPod={isExecPod}
             onRemoveMember={handleRemoveMember}

@@ -6,7 +6,7 @@ SpiritDAO's marketplace is a community store where members can buy and sell prod
 - **Crypto Payments**: Pay with $SYSTEM, or burn $SELF to pay
 - **Burn-to-Pay**: Paying with $SELF burns it and mints you a soulbound receipt as proof (no $SELF flows to anyone)
 - **Token-Gated Products**: Some items require specific tokens/NFTs to purchase
-- **Gasless Checkout**: Use Smart Wallet for fee-free transactions
+- **Gasless Checkout**: Gas fees are sponsored, so you never need ETH
 - **Fund Routing**: The $SYSTEM portion of a sale can route to a creator wallet or pod treasury; the $SELF portion is always burned
 - **Order Tracking**: View your purchase history and order status
 - **Fulfillment System**: Automated notifications for order processing
@@ -41,9 +41,9 @@ SpiritDAO's marketplace is a community store where members can buy and sell prod
 ## Browsing Products
 
 ### View Marketplace
-1. Go to **Marketplace** or **Market** page
+1. Go to **Artifacts** (the marketplace) from the home screen
 2. See all available products
-3. Connect wallet to view token-gated items
+3. Sign in to view token-gated items
 4. Each product shows:
    - Product image
    - Title and description
@@ -512,13 +512,14 @@ This controls where the **$SYSTEM** portion of a sale goes. Any $SELF a buyer pa
 **Purpose:**
 - Soulbound participation token: verified human time, recorded where it was spent, that fades unless renewed and never becomes money
 - Earned only, never bought, sold, or transferred (it can only be minted to you or burned by you)
-- Fades roughly 6 months after earning, then converts to permanent Tenure standing
+- Fades gradually over 8 quarters (about 2 years) after earning; the hours you earned also count permanently toward your Tenure
 - Used to pay for community marketplace items by burning
 
 **How to Get:**
 - Attend accredited events
 - Complete bounties
-- Contribute verified work
+- Vote in governance
+- Serve in a pod role (quarterly stipend)
 - Earned automatically, roughly 1 $SELF per verified participation-hour
 
 **Using $SELF:**
@@ -560,41 +561,22 @@ This controls where the **$SYSTEM** portion of a sale goes. Any $SELF a buyer pa
 - Click "Approve & Purchase"
 - Single combined transaction
 - Approves + completes purchase
-- Gasless with Smart Wallet
+- Gasless (gas is sponsored)
 
 ---
 
-## Smart Wallet Benefits
+## Gasless Transactions
 
-### Gasless Transactions
+### Your Built-In Wallet
 **Advantages:**
 - No ETH needed for gas
 - Faster checkout
-- Cleaner experience
-- Reduced friction
+- Nothing to install or configure
 
 **How It Works:**
-- DAO sponsors gas fees
-- Uses ERC-4337 (Account Abstraction)
-- Bundler submits transactions
-- You sign with wallet
-
-**Setting Up:**
-- Automatically offered during wallet creation
-- Or add Smart Wallet in settings
-- One-time setup
+- Signing in with email or Google creates a built-in smart wallet for you
+- The DAO sponsors gas fees (ERC-4337 account abstraction)
 - Works across all features
-
-### Traditional Wallet
-**When to Use:**
-- Smart Wallet unavailable
-- Prefer full control
-- Advanced user
-
-**Requirements:**
-- Have ETH for gas (small amount)
-- On Base network
-- Confirm transactions manually
 
 ---
 
@@ -674,7 +656,7 @@ This controls where the **$SYSTEM** portion of a sale goes. Any $SELF a buyer pa
 - Check token gating requirements
 - Acquire needed tokens
 - Select different size
-- Connect wallet
+- Sign in
 
 ### "Insufficient Balance"
 
@@ -691,15 +673,13 @@ This controls where the **$SYSTEM** portion of a sale goes. Any $SELF a buyer pa
 ### "Transaction Failed"
 
 **Common Causes:**
-- Insufficient gas (standard wallet)
 - Network congestion
 - Rejected in wallet
 - Contract error
 
 **Solutions:**
 - Retry transaction
-- Switch to Smart Wallet
-- Increase gas limit
+- Refresh the page or sign out and back in
 - Wait and try again
 
 ### "Order Not Showing"
@@ -788,7 +768,6 @@ This controls where the **$SYSTEM** portion of a sale goes. Any $SELF a buyer pa
 ### Protect Your Wallet
 - Never share private keys
 - Verify transaction details
-- Use Smart Wallet when possible
 - Check contract addresses
 - Be cautious of phishing
 

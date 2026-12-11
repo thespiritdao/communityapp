@@ -2,78 +2,63 @@
 
 ## What are Events in SpiritDAO?
 
-Events are community gatherings with blockchain-based registration:
-- **On-chain Registration**: NFT-based event tickets
-- **Attendance Tracking**: QR code check-in system
-- **Completion NFTs**: Proof of attendance
-- **Pod-Specific or Public**: Events can be restricted
-- **Token-Gated**: Require specific tokens to register
+Events are community gatherings organised by pods:
+- **Registration**: free, or paid in $SYSTEM and/or $SELF
+- **Attendance tracking**: QR code or manual check-in by the organiser
+- **Completion certificates**: minted to attendees who checked in, once the organiser completes the event
+- **Token-gated**: an event can require attendees to hold a specific token
+- **Meeting rooms**: an event can be hosted in the app's own video room
 
 ---
 
 ## Event Types
 
-### Public Events
-- Open to all DAO members
-- No special requirements
-- Visible in main calendar
-- Examples: Town halls, social mixers
+### Free Events
+- Anyone who can see the event can register
 - Not the same as listing on the website: an event only appears on spiritdao.org if its organiser ticks *List on the public website* (see *Events on spiritdao.org* below)
 
-### Pod Events
-- Restricted to pod members
-- Require pod membership
-- Pod-specific calendar
-- Examples: Team meetings, workshops
-
 ### Token-Gated Events
-- Require specific token/NFT
-- Set by event creator
-- Can combine with pod restriction
-- Examples: Holder-only events
+- The organiser picks one token attendees must hold
+- If you don't hold it, the event page shows **Cannot Register** and explains why
 
 ### Paid Events
-- Registration fee required
-- Priced in **$SYSTEM**, **$SELF**, both, or free
-- $SYSTEM covers event costs (refundable if canceled)
+- Priced in **$SYSTEM**, **$SELF**, or both
+- $SYSTEM fees go to the event's fund recipient (a pod treasury or the organiser's wallet) and are refunded if the event is cancelled
 - $SELF tickets are paid by **burning $SELF** (see below)
 
 ### $SELF-Priced Events
 - Pay by **burning** your $SELF participation token
 - $SELF is soulbound: it can only be earned and burned, never transferred
-- A great way to **spend $SELF before it fades** (~6 months after earning)
-- Burning mints you a soulbound ticket/receipt, checked at the door
+- A good way to **spend $SELF before it fades** (it loses value gradually over about 2 years after you earn it)
+- Burned $SELF can't be refunded, even if the event is cancelled
+
+### Virtual Events
+- An organiser can choose **Use in-app conference room** instead of a physical location
+- The event page then shows a **Meeting Room** card (see [Video Chat & Conferencing](08-video-chat-conferencing.md))
 
 ---
 
 ## Browsing Events
 
-### Community Calendar
-1. Go to **Events** or **Calendar** page
-2. See calendar view with all events
-3. Click date to see events that day
-4. Switch between month/week/day views
+Go to **Events** from the home screen. The page has five tabs:
 
-### Event List View
-1. Go to **Events** page
-2. See list of upcoming events
-3. Filter by:
-   - Date range
-   - Pod
-   - Status (Upcoming, Past, Registered)
+- **My Events**: events you've registered for
+- **Attended**: events you were checked in to (see *Your Attendance History* below)
+- **All Events**: every upcoming event you can see, with a search box
+- **Calendar**: upcoming events grouped by date. Switch between **All Accessible** and **Registered Only**, and filter by pod
+- **Past Events**: events that have already happened
 
 ![Upcoming events.](https://app.spiritdao.org/images/docs/events/01-events-list.png)
 
 ### Event Details
 Click any event to see:
-- Title and description
-- Date, time, timezone
-- Location (physical or virtual)
-- Event image
-- Registration requirements
-- Attendee count
-- Event creator
-- Check-in status
+- Title, description, and image
+- Date, time, and end time
+- Location (physical, or the in-app meeting room)
+- Price and requirements
+- Organizer
+- Tabs for **Overview**, **Agenda**, and **Attendees**
+- **Share** and **Add to Calendar** (opens Google Calendar with the event filled in)
 
 ---
 
@@ -82,116 +67,59 @@ Click any event to see:
 ## Registering for Events
 
 ### Check Eligibility
-**Requirements May Include:**
-- Pod membership
-- Token holdings
-- NFT ownership
-- Registration fee
+**Requirements may include:**
+- A required token
+- A registration fee
 - Available capacity
 
-**How to Check:**
-- View event details
-- See "Requirements" section
-- Green checkmark = you qualify
-- Red X = you don't meet requirement
+The event page tells you if you can't register: **Event is Full**, **Cannot Register** (you don't meet the requirements), or **Event has ended**.
 
 ### Registration Steps
 
-**Step 1: Click "Register Now"**
-- On event details page
-- Must meet all requirements
-- May require wallet interaction
+1. Open the event and click **Register Now**
+2. Review the date, location, fee, and available spots
+3. Pay the fee, if there is one:
+   - **$SYSTEM events:** tap **Approve Tokens & Register**
+   - **$SELF events:** confirm the **burn**; the required $SELF is burned from your balance (never transferred)
+4. You'll see **You're Registered!** and the organiser is notified
 
-**Step 2: Review Details**
-- Confirm date and time
-- Check location
-- Note any special instructions
-
-**Step 3: Pay Fee (if required)**
-- **$SYSTEM events:** approve token spending, then register
-- **$SELF events:** confirm the **burn**; the required $SELF is burned from your balance (never transferred)
-- Registration is always **gasless** via your Smart Wallet, so you only pay the event's token fee, if any
-
-**Step 4: Mint Registration NFT**
-- Transaction creates your ticket NFT
-- For $SELF events, this is a **soulbound ticket/receipt** minted from your burn
-- Unique token for this event
-- Stored in your wallet
-- Proof of registration, scanned at door via QR check-in
-
-**Step 5: Confirmation**
-- Receive notification
-- Event shows "Registered" status
-- NFT visible in wallet
-- Can view in Identity page
+Gas is sponsored, so you only pay the event's token fee, if any.
 
 ![Registering: choose $SELF or $SYSTEM for paid events.](https://app.spiritdao.org/images/docs/events/03-register-modal.png)
 
 ### After Registration
-- Add to your calendar (iCal/Google)
-- Receive reminder notifications
-- Can view QR code for check-in
-- See other registered attendees
+- The event appears under **My Events**
+- Your **Check-in QR Code** appears on the event page, with **Download QR Code**
+- Use **Add to Calendar** to put it in Google Calendar
+- You can **Cancel Registration** from the event page
 
 ---
 
 ## Attending Events
 
-### Before Event
+### Reminders
+Registered attendees get an in-app notification (and a push notification, if you've turned them on) **7 days** and **24 hours** before the event. You can turn these off in your notification preferences.
 
-**24 Hours Before:**
-- Receive reminder notification
-- Check event details again
-- Note location/link
-- Prepare any materials
+### Check-In
 
-**Day Of:**
-- Another reminder sent
-- Check-in window opens
-- QR code becomes active
+**Physical events:**
+1. Open the event and have your **Check-in QR Code** ready
+2. The organiser scans it, or checks you in by hand from the attendee list
 
-### Check-In Process
-
-**Virtual Events:**
-1. Join meeting link
-2. Event host marks attendance
-3. Or use QR code in video
-4. Attendance recorded on-chain
-
-**Physical Events:**
-1. Go to event location
-2. Show QR code to organizer
-3. They scan your code
-4. Check-in confirmed
-5. Or self-check-in if enabled
-
-**QR Code:**
-- View in event details
-- Or in notifications
-- Unique to you and event
-- Valid only during event window
+**Virtual events:**
+- Join from the event's **Meeting Room** card. The organiser records check-ins from the check-in page
 
 ![Your check-in QR code.](https://app.spiritdao.org/images/docs/events/04-checkin-qr.png)
 
-### During Event
-- Participate actively
-- Network with attendees
-- Take notes
-- Provide feedback if requested
+### After the Event
 
-### After Event
+**If you were checked in:**
+- When the organiser completes the event, an **event completion certificate** (NFT) is minted to you
+- The event appears in your **Attended** tab
 
-**If Attended:**
-- **Event Completion Certificate** minted: a soulbound token (accreditation)
-- Earned by checked-in attendees after the event completes
-- Added to your collection as permanent proof of attendance
-- May unlock rewards
-
-**If Missed:**
-- Registration NFT remains
-- No completion NFT
-- May be marked no-show
-- Can explain if issue occurred
+**If you missed it:**
+- No completion certificate
+- If you were there but weren't checked in, ask the organiser to check you in manually before they complete the event
 
 ### Your Attendance History
 1. Go to **Events** page
@@ -205,53 +133,29 @@ Only events where you were checked in appear here. Registering alone doesn't cou
 
 ## Creating Events
 
-**Required:**
-- Be pod leader (for pod events) OR
-- Have event creation permission OR
-- Have executive pod access
+**Required:** the **Event Creation** permission in a pod that has the Events module turned on (pod leaders usually have it). If you have it, **Create Event** and **Manage Events** buttons appear on the Events page.
 
-### Step 1: Navigate to Create Event
-1. Go to **Events** page
-2. Click "Create Event" button
-3. Or through pod management
+### Step 1: Open the Form
+1. Go to **Events**
+2. Click **Create Event**
 
 ### Step 2: Fill Event Details
 
-**Title:**
-- Clear, descriptive name
-- 50 characters or less
-- Example: "Monthly Community Call #5"
+**Event Title** and **Description** (required)
 
-**Description:**
-- What is the event about?
-- Agenda or topics
-- Who should attend?
-- What to bring/prepare
-- Use Markdown formatting
-
-**Date & Time:**
-- Start date and time
-- End date and time
-- Timezone (auto-detected)
-- Consider attendee locations
+**Event Date** and **Event End Date & Time** (required)
 
 **Location:**
-- Physical address OR
-- Virtual meeting link
-- Add access instructions
-- Include parking/entry info
+- A physical location, OR
+- **Use in-app conference room** to host it in the app's video room
 
-**Image:**
-- Event banner/flyer
-- Recommended: 1200x628px
-- Eye-catching design
-- Brand aligned
+**Organizing Pod** (required): the pod hosting the event
 
-**Capacity:**
-- Maximum attendees
-- Leave blank for unlimited
-- First-come-first-served
-- Can increase later if needed
+**Fund Recipient:** where $SYSTEM registration fees go: the organizing pod's treasury (default), another pod's treasury, or your wallet
+
+**Max Attendees (Optional):** leave empty for unlimited
+
+**Required Token (optional):** one token attendees must hold to register
 
 **Tags:**
 - Up to 6 short topic labels, separated by commas
@@ -269,240 +173,69 @@ Only events where you were checked in appear here. Registering alone doesn't cou
 
 ![Create an event: title, date, location, capacity, price.](https://app.spiritdao.org/images/docs/events/05-create-event.png)
 
-### Step 3: Configure Registration
+### Step 3: Set Pricing
 
-**Registration Fee:**
-- Free (no cost)
-- Or price in **$SYSTEM**, **$SELF**, or both
-- $SYSTEM covers event costs; $SELF tickets are paid by **burning** the attendee's $SELF
-- Pricing in $SELF gives members a place to spend participation before it fades
-- Encourage commitment
+- **Free Event**
+- **SYSTEM Token Payment**: price in $SYSTEM
+- **SELF Token Payment**: price in $SELF, paid by **burning** the attendee's $SELF
+- **Both SYSTEM & SELF Tokens**
 
-**Token Gating:**
-- Require specific token
-- Set minimum balance
-- Example: "5 USDC minimum"
+Pricing in $SELF gives members a place to spend participation before it fades.
 
-**NFT Gating:**
-- Require specific NFT
-- Example: "Advocate required"
+### Step 4: Create
+1. Click **Create Event**
+2. The event is created (gas is sponsored) and appears in the events list
 
-**Pod Restriction:**
-- Limit to pod members
-- Or open to all DAO
-- Can combine with token gating
-
-**Approval Required:**
-- Manual approval by creator
-- Review each registration
-- Or auto-approve if criteria met
-
-### Step 4: Advanced Settings
-
-**Check-In Settings:**
-- Enable/disable check-in
-- Set check-in window
-- Allow self-check-in
-- QR code vs. manual
-
-**Completion NFT:**
-- Auto-mint for attendees
-- NFT metadata (name, image)
-- Only for those who checked in
-- Proof of attendance
-
-**Notifications:**
-- Reminder timing (24h, 1h before)
-- Announcement to followers
-- Post in forum
-- Share in pod chat
-
-**Privacy:**
-- Show attendee list publicly
-- Or hide until registered
-- Private vs. public event
-
-### Step 5: Review and Create
-1. Preview event page
-2. Double-check all details
-3. Click "Create Event"
-4. Sign transaction
-5. Event goes live immediately
+You can add an event image, edit details, and add agenda items afterwards from **Manage Events**.
 
 ---
 
 ## Managing Your Events
 
-### As Event Organizer
+### Manage Events
+**Events → Manage Events** lists the events you organise, with registration totals, quick actions, and analytics. Open an event to:
 
-**Monitor Registrations:**
-1. Go to event details
-2. See "Registrations" tab
-3. View all registered attendees
-4. Check payment status
-5. See total count
+- See **Event Registrations** and **Export Attendees**
+- **Edit** the event (details, image, agenda)
+- **Send Notification** to all registered attendees (up to 300 characters)
+- Open **Check-in Management**
+- **Cancel Event**: permanent. $SYSTEM fees are refunded automatically and attendees are notified. Burned $SELF can't be refunded
 
-**Edit Event:**
-- Update details anytime
-- Change date/time (notify attendees)
-- Adjust capacity
-- Modify requirements
+### Check-In Page
+**Check-in Management** opens the check-in page:
 
-**Approve Registrations:**
-- If approval required
-- Review each applicant
-- Approve or reject
-- Provide reason if rejecting
+- **Stats**: Registered, Checked In, Completed, Attendance Rate
+- **Scan QR Code**: use your device's camera to scan an attendee's check-in QR code; they're checked in automatically
+- **Manual check-in**: in the **Attendee List**, tap the check mark next to a registered attendee
+- **Member Entry Code**: tap the QR button next to an attendee to show their code
+- **Event Check-In QR Code**: a QR code for the event you can display or **Download QR Code**
 
-**Check In Attendees:**
-
-**Manual Check-In:**
-1. Go to event page
-2. Click "Check-In Management"
-3. See attendee list
-4. Click "Check In" next to name
-5. Confirms their attendance
-
-**QR Code Scanning:**
-1. Use phone/tablet
-2. Open camera
-3. Scan attendee's QR code
-4. System auto-checks them in
-5. Confirmation shown
-
-**Self-Check-In:**
-- Attendees check themselves in
-- Enter code or scan QR at venue
-- Less organizer work
-- Trust-based system
-
-**After Event:**
-- Mark event as completed
-- Mint completion NFTs
-- Thank attendees
-- Share photos/recap
-- Gather feedback
-
-**Cancel Event:**
-- If needed, cancel early
-- Refund registration fees
-- Notify all registrants
-- Provide reason/apology
+### Completing the Event
+Once at least one person is checked in, a **Complete** button appears on the check-in page. **Complete & Mint** marks the event complete and mints completion certificates to everyone who checked in. The event must have started first.
 
 ---
 
 ![Organizer tools: attendees, check-in, completion.](https://app.spiritdao.org/images/docs/events/07-organizer-manage.png)
 
-## Event Features
-
-### Registration NFTs
-**Purpose:**
-- Proof of registration
-- Access control
-- Transferable ticket
-- Collectible item
-
-**Metadata:**
-- Event name and date
-- Registration number
-- Your wallet address
-- Event image
-
-**Use Cases:**
-- Show at door
-- Prove registration
-- Trade/transfer ticket
-- Collect series
-
-### Completion NFTs
-**Purpose:**
-- Proof of attendance
-- Reward for participating
-- Achievement badge
-- Unlock future perks
-
-**Earned By:**
-- Registering for event
-- Checking in
-- Attending full event
-- Meeting participation requirements
-
-**Benefits:**
-- Track your event history
-- Show community engagement
-- Unlock exclusive events
-- Build reputation
-
-### Event Reminders
-**Timing:**
-- 24 hours before event
-- 1 hour before event
-- At event start time
-
-**Channels:**
-- In-app notification
-- Email (if configured)
-- Optional: SMS/Discord
-
-**Content:**
-- Event details
-- Location/link reminder
-- QR code access
-- Last-minute updates
-
----
-
 ## Community Calendar
 
-### Calendar Views
+### In the App
+The **Calendar** tab on the Events page lists upcoming events by date. Toggle **All Accessible** / **Registered Only**, and filter by pod.
 
-**Month View:**
-- See all events in month
-- Dots indicate event days
-- Click date for details
-- Overview perspective
-
-**Week View:**
-- Current week's events
-- See event times
-- Better for planning
-- More detail than month
-
-**Day View:**
-- Single day's schedule
-- Hour-by-hour layout
-- Best for event day
-- Clear timing
-
-**List View:**
-- Chronological list
-- All upcoming events
-- Easier to scan
-- Filterable
+A month / week / day calendar of community events is also available at `app.spiritdao.org/calendar`.
 
 ![The community calendar, month view.](https://app.spiritdao.org/images/docs/events/06-calendar-month.png)
 
-### Filtering Events
-- By pod
-- By date range
-- By registration status
-- By event type
+### Adding Events to Your Own Calendar
 
-### Subscribe to Calendar
-
-**Your events (private):**
-1. Click "Subscribe" button
-2. Copy calendar URL
-3. Add to Google Calendar/iCal
-4. Auto-syncs new events
-5. Updates in your calendar app
-
-This link is personal to you. Don't share it.
+**One event:** open it and click **Add to Calendar** (Google Calendar).
 
 **SpiritDAO public events (anyone):**
 - Subscribe to `https://app.spiritdao.org/api/public/events.ics`
 - Or click **Subscribe to calendar** on the spiritdao.org homepage
 - Includes only events their organisers listed on the public website
+
+The app has no button for subscribing to a feed of your own registered events.
 
 ---
 
@@ -525,123 +258,90 @@ Both update on their own. A newly listed event or a newly published newsletter i
 **Plan Ahead:**
 - Create events 2+ weeks in advance
 - Give people time to register
-- Block your own calendar
 - Prepare materials early
 
 **Clear Communication:**
 - Detailed description
-- Specific location/link
+- Specific location
 - Clear requirements
-- Answer questions promptly
+- Use **Send Notification** for last-minute updates
 
 **Manage Capacity:**
 - Set realistic limits
 - Consider venue size
 - Factor in no-shows (10-20%)
-- Can always increase
 
 **Follow Up:**
-- Thank attendees after
-- Share takeaways
-- Post photos/recording
-- Gather feedback
+- Check everyone in, then complete the event so attendees get their certificates
+- Thank attendees and share takeaways
 
 ### For Event Attendees
 
 **Register Early:**
 - Popular events fill up
-- Secure your spot
-- Add to calendar
-- Don't procrastinate
+- Add it to your calendar
 
 **Respect RSVP:**
 - Only register if you'll attend
-- Cancel if plans change
-- No-shows hurt organizers
-- Build good reputation
+- Cancel your registration if plans change
 
 **Arrive Prepared:**
 - Read event details
-- Bring required items
 - Arrive on time
-- Have QR code ready
-
-**Engage Actively:**
-- Participate in discussions
-- Network with others
-- Ask questions
-- Contribute value
+- Have your QR code ready
 
 ---
 
 ## Common Scenarios
 
 ### "Can't Register for Event"
-**Possible Causes:**
-- Don't meet requirements
-- Event at capacity
-- Registration closed
-- Not in required pod
+**Possible causes:**
+- You don't hold the required token
+- Event is full
+- Registration closed (the event has started)
 
 **Solutions:**
-- Check eligibility requirements
-- Join waitlist if available
-- Contact organizer
-- Join required pod first
+- Check the requirements on the event page
+- Contact the organizer
 
 ### "Missed Event Check-In"
-**What to Do:**
-- Contact organizer immediately
-- Explain situation
-- Provide proof you attended
-- Request manual check-in
-- Be honest about lateness
+- Contact the organizer and ask for a manual check-in
+- This has to happen before they complete the event
 
 ### "Event Canceled"
-**You Will:**
-- Receive notification
-- Get automatic refund (if paid)
-- Keep registration NFT (as memorabilia)
-- See updated calendar
+- You're notified
+- $SYSTEM fees are refunded automatically; burned $SELF is not
 
 ### "Wrong Date/Time"
-**Double Check:**
-- Event timezone vs. yours
+**Double check:**
+- Your device's timezone
 - Calendar app settings
 - Daylight saving time
-- Organizer's location
 
 ---
 
 ## Troubleshooting
 
 ### QR Code Not Working
-- Ensure brightness up
-- Try screenshot of QR code
-- Check internet connection
-- Use manual check-in option
-- Contact organizer
+- Turn your screen brightness up
+- Download the QR code and show the image
+- Ask the organizer to check you in manually
 
-### Registration Transaction Failed
-- Check wallet balance
-- Verify correct network (Base)
-- Try Smart Wallet option
-- Increase gas limit
-- Retry after 30 seconds
+### Registration Failed
+- Make sure you have enough $SYSTEM or $SELF for the fee
+- Refresh the page and try again after 30 seconds
+- Sign out and back in to refresh your session
 
-### NFT Not Received
-- Wait 60 seconds for sync
-- Check wallet on correct network
-- View in Identity page
-- Check transaction status
-- Contact support if still missing
+### Completion Certificate Not Received
+- It's minted only after the organizer completes the event
+- You must have been checked in
+- Wait a minute and refresh
 
 ### Can't Find Event
-- Check date filters
-- Remove pod filters
-- Use search function
-- May be private/unlisted
-- Contact event creator
+- Check **Past Events** if it has already happened
+- Use the search box on **All Events**
+- It may require a token you don't hold
+- Contact the event creator
 
 ---
 

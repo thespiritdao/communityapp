@@ -38,7 +38,7 @@ Things to know:
 You need the **appearance management** permission (leaders have it by default once the module is on).
 
 1. Open your pod's **Manage** page → **Modules** tab.
-2. Under **Add-On Modules**, toggle on **Custom Appearance** (palette icon). The face editor opens right there.
+2. Under **Add-Ons**, toggle on **Custom Appearance** (palette icon). The face editor opens right there.
 3. Design your look:
    - **Start from a palette** — five presets (Forest, Ocean, Dusk, Ember, Slate) give you a coherent starting point.
    - **Fine-tune each color** — seven color slots, each labeled with what it controls (buttons and links, background, text, section surfaces, alerts).
@@ -55,7 +55,7 @@ Things to know:
 - **Publishing never forces the look on anyone.** It just makes it available to choose.
 - Editing a published face and saving it as a draft temporarily unpublishes it (members revert to default until you publish again) — the editor warns you before this happens.
 - **Remove face** reverts everything: the face disappears from members' pickers and anyone wearing it returns to the default look.
-- Like every pod capability, face design can be delegated: grant a role the **Appearance Manage** permission in your pod's role settings, and holders of that role can design and publish without being leaders.
+- Like every pod capability, face design can be delegated: grant a role the **Appearance Manage** permission under **Manage → Manager Controls**, and holders of that role can design and publish without being leaders.
 
 ![The face editor: palette, icons, menu names, live preview.](https://app.spiritdao.org/images/docs/pod-faces/02-face-editor.png)
 

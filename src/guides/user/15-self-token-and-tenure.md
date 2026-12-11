@@ -17,12 +17,13 @@ $SELF is credited for verified participation, measured in hours:
 - **Attending accredited events** — check in at an event and its hours are credited (capped at 8 hours per day)
 - **Completing bounties** — approved bounty work earns $SELF
 - **Voting in governance** — each vote earns a small time credit
+- **Serving in a role** — pod leaders and admins receive a quarterly role stipend, credited by the Executive Pod at the end of each quarter
 
 You don't need to claim anything: credits are queued, reviewed (large amounts get an extra human check), and minted to your wallet in batches. Your balance appears in **Identity → Balances** as **$SELF**.
 
 ## $SELF fades — participation is a practice
 
-$SELF is time-bound: each batch you earn slowly loses spending value over about **two years**, fading linearly until it reaches zero. Fresh participation is always worth more than old participation.
+$SELF is time-bound: each batch you earn slowly loses spending value over **8 quarters (about two years)**, stepping down once a quarter until it reaches zero. Fresh participation is always worth more than old participation.
 
 This is by design. $SELF isn't wealth to hoard — it's a living signal of *current* involvement. A member who was highly active three years ago and vanished shouldn't outweigh someone showing up every week now.
 
@@ -39,6 +40,8 @@ When you pay with $SELF you'll see a confirmation showing:
 - A breakdown of which of your $SELF holdings will be burned
 
 Review it, then **Confirm**. The wording says "burn" because that's exactly what happens — it can't be undone.
+
+$SELF can't be cashed out. The **Claims** screen (Donate & Claim, the heart in the bottom bar) burns **$SYSTEM**, not $SELF, to request a cash payout.
 
 One thing spending never does: it never lowers your Tenure. Read on.
 
@@ -62,8 +65,8 @@ Every member with Proof of Curiosity is at least Curious, from day one.
 
 ## The short version
 
-- **Earn** $SELF by participating (events, bounties, votes) — it's minted to you automatically.
+- **Earn** $SELF by participating (events, bounties, votes, role service) — it's minted to you automatically.
 - **Spend** it on tickets and marketplace items while it's fresh — it's burned to pay.
-- It **fades** over ~2 years — ongoing participation, not accumulation, is what counts.
+- It **fades** over 8 quarters (~2 years) — ongoing participation, not accumulation, is what counts.
 - **Tenure** is the permanent record — it only ever rises, no matter what you spend.
 - You can never transfer, sell, or buy $SELF. It's yours alone, because it *is* your participation.

@@ -1,20 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { isPodLeader } from '@/lib/serverPodAuth';
 import { supabaseAdmin } from '@/utils/supabaseAdminClient';
-import jwt from 'jsonwebtoken';
-import { verifySessionTokenOrThrow } from '@/lib/verifySessionToken';
+import { requirePodPermissionOrLeader } from '@/lib/apiPodGuard';
 
 export const runtime = 'nodejs';
-
-async function getWalletFromToken(token: string): Promise<string | null> {
-  try {
-    const payload = (await verifySessionTokenOrThrow(token)) as any;
-    return payload.wallet_address || payload.user_metadata?.wallet_address || null;
-  } catch {
-    return null;
-  }
-}
-
 
 /**
  * Answers submitted before 2026-09-11 were JSON-encoded a second time before
@@ -44,17 +32,21 @@ function extractIds(req: NextRequest): { podId: string; surveyId: string } {
 
 // GET /api/pods/[id]/surveys/[surveyId]/results
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
-  if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-  const wallet = await getWalletFromToken(token);
-  if (!wallet) return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-
   const { podId, surveyId } = extractIds(req);
   if (!podId || !surveyId) return NextResponse.json({ error: 'Missing IDs' }, { status: 400 });
 
-  const isLeader = await isPodLeader(podId, wallet);
-  if (!isLeader) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  // Pod leader OR a role granting surveyManage (same gate as create/edit).
+  const walletOrDenied = await requirePodPermissionOrLeader(req, podId, 'surveyManage');
+  if (walletOrDenied instanceof NextResponse) return walletOrDenied;
+
+  // The survey must belong to this pod — the permission is pod-scoped.
+  const { data: owned } = await supabaseAdmin
+    .from('surveys')
+    .select('id')
+    .eq('id', surveyId)
+    .eq('pod_id', podId)
+    .maybeSingle();
+  if (!owned) return NextResponse.json({ error: 'Survey not found' }, { status: 404 });
 
   // Get questions
   const { data: questions } = await supabaseAdmin

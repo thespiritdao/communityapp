@@ -112,6 +112,13 @@ export default function SurveyResponseForm({
         body: JSON.stringify({ answers: answerPayload }),
       });
 
+      if (res.status === 409) {
+        // Already answered (e.g. in another tab) — show that state, not an error.
+        setHasResponded(true);
+        onComplete?.();
+        return;
+      }
+
       if (!res.ok) {
         const data = await res.json();
         setError(data.error || 'Failed to submit response');
@@ -155,7 +162,7 @@ export default function SurveyResponseForm({
           </h3>
           <p className="text-sm text-gray-600">
             {submitted
-              ? 'Thank you for completing this survey.'
+              ? 'Thanks — your response was submitted.'
               : 'You have already submitted your response to this survey.'}
           </p>
           {onCancel && (

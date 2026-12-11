@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserWallet } from '@/hooks/useUserWallet';
 import { supabase } from '@/lib/supabase';
+import { EventService } from '@/features/events/lib/supabase';
 import styled from 'styled-components';
 
 interface Order {
@@ -275,11 +276,15 @@ export default function MyActivityPage() {
       setIsLoading(true);
       const allActivities: ActivityItem[] = [];
 
+      // Every wallet linked to this account (registrations and posts are
+      // stored under the wallet of the device they were made on).
+      const wallets = await EventService.getMyWalletAddresses(address);
+
       // Load purchase orders
       const { data: orders } = await supabase
         .from('marketplace_orders')
         .select('*')
-        .eq('buyer_address', address.toLowerCase())
+        .in('buyer_address', wallets)
         .order('created_at', { ascending: false });
 
       if (orders) {
@@ -299,11 +304,84 @@ export default function MyActivityPage() {
         allActivities.push(...purchaseActivities);
       }
 
-      // TODO: Add other activity types here
-      // - Governance votes
-      // - Proposal submissions
-      // - Event registrations/attendance
-      // - Forum posts/replies
+      // Event registrations and attendance
+      const { data: regs } = await supabase
+        .from('event_registrations')
+        .select('id, event_id, registration_status, registered_at, checked_in_at, events(title)')
+        .in('user_address', wallets)
+        .order('registered_at', { ascending: false })
+        .limit(100);
+      for (const r of (regs || []) as any[]) {
+        const title = r.events?.title || 'an event';
+        const attended = r.registration_status === 'checked_in' || r.registration_status === 'completed';
+        allActivities.push({
+          id: `event-${r.id}`,
+          type: 'event',
+          title: attended ? `Attended ${title}` : `Registered for ${title}`,
+          description: attended ? 'Checked in' : 'Registration',
+          status: r.registration_status,
+          date: r.checked_in_at || r.registered_at,
+          url: `/events/${r.event_id}`,
+        });
+      }
+
+      // Forum threads started and replies posted
+      const [{ data: threads }, { data: posts }] = await Promise.all([
+        supabase
+          .from('forum_threads')
+          .select('id, title, created_at')
+          .in('author_address', wallets)
+          .order('created_at', { ascending: false })
+          .limit(100),
+        supabase
+          .from('forum_posts')
+          .select('id, thread_id, created_at, is_deleted, forum_threads(title)')
+          .in('author_address', wallets)
+          .order('created_at', { ascending: false })
+          .limit(100),
+      ]);
+      for (const t of (threads || []) as any[]) {
+        allActivities.push({
+          id: `thread-${t.id}`,
+          type: 'forum',
+          title: `Started "${t.title}"`,
+          description: 'New thread',
+          status: 'posted',
+          date: t.created_at,
+          url: `/forum/thread/${t.id}`,
+        });
+      }
+      for (const p of (posts || []) as any[]) {
+        if (p.is_deleted) continue;
+        allActivities.push({
+          id: `post-${p.id}`,
+          type: 'forum',
+          title: `Replied to "${p.forum_threads?.title || 'a thread'}"`,
+          description: 'Reply',
+          status: 'posted',
+          date: p.created_at,
+          url: `/forum/thread/${p.thread_id}`,
+        });
+      }
+
+      // Governance votes
+      const { data: votes } = await supabase
+        .from('governance_votes')
+        .select('id, proposal_id, vote, created_at')
+        .in('voter_address', wallets)
+        .order('created_at', { ascending: false })
+        .limit(100);
+      for (const v of (votes || []) as any[]) {
+        allActivities.push({
+          id: `vote-${v.id}`,
+          type: 'vote',
+          title: 'Voted on a proposal',
+          description: `Vote: ${String(v.vote)}`,
+          status: 'recorded',
+          date: v.created_at,
+          url: `/governance/${v.proposal_id}`,
+        });
+      }
 
       // Sort all activities by date (most recent first)
       allActivities.sort(

@@ -15,6 +15,7 @@ import { RoomServiceClient, TrackSource } from 'livekit-server-sdk';
 import jwt from 'jsonwebtoken';
 import { supabaseAdmin } from '@/utils/supabaseAdminClient';
 import { verifySessionTokenOrThrow } from '@/lib/verifySessionToken';
+import { isConferenceLeader, setSpeakerPromotion } from '@/lib/conferenceAuth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -85,7 +86,7 @@ export async function POST(req: NextRequest) {
     // ── 3. Verify caller is host or co_host ──────────────────────────────────
     const { data: room } = await supabaseAdmin
       .from('conference_rooms')
-      .select('id, status, host_wallet')
+      .select('id, status, host_wallet, pod_id, event_id')
       .eq('room_name', roomName)
       .single();
 
@@ -95,16 +96,10 @@ export async function POST(req: NextRequest) {
     const isHost = room.host_wallet.toLowerCase() === callerWallet;
 
     if (!isHost) {
-      // Check co_host
-      const { data: callerParticipant } = await supabaseAdmin
-        .from('conference_participants')
-        .select('role')
-        .eq('room_id', room.id)
-        .eq('wallet_address', callerWallet)
-        .eq('is_active', true)
-        .single();
-
-      if (!callerParticipant || callerParticipant.role !== 'co_host') {
+      // Co-host = the same leaders the token route makes co_host. Not the
+      // caller's conference_participants.role: members can write their own
+      // participant row under RLS, so that column could self-grant co_host.
+      if (!(await isConferenceLeader(room, callerWallet))) {
         return NextResponse.json({ error: 'Forbidden — host or co_host required' }, { status: 403 });
       }
 
@@ -140,6 +135,9 @@ export async function POST(req: NextRequest) {
           canSubscribe: true,
           canPublishData: true,
         });
+        // Persist for the life of the room so the token route re-grants
+        // speaker when they reconnect.
+        await setSpeakerPromotion(room.id, targetWallet, true);
         await supabaseAdmin
           .from('conference_participants')
           .update({ role: 'speaker', can_publish: true, hand_raised: false })
@@ -150,6 +148,9 @@ export async function POST(req: NextRequest) {
 
       case 'demote_to_attendee': {
         if (!targetWallet) return NextResponse.json({ error: 'targetWallet required' }, { status: 400 });
+        // Clear the stored promotion first, so it ends even if the target
+        // has already disconnected and the LiveKit update below fails.
+        await setSpeakerPromotion(room.id, targetWallet, false);
         await roomService.updateParticipant(roomName, targetWallet.toLowerCase(), undefined, {
           canPublish: false,
           canSubscribe: true,
@@ -169,6 +170,7 @@ export async function POST(req: NextRequest) {
         if (targetWallet.toLowerCase() === callerWallet) {
           return NextResponse.json({ error: 'Cannot remove yourself' }, { status: 400 });
         }
+        await setSpeakerPromotion(room.id, targetWallet, false);
         await roomService.removeParticipant(roomName, targetWallet.toLowerCase());
         await supabaseAdmin
           .from('conference_participants')

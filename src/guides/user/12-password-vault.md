@@ -14,7 +14,7 @@ The Password Vault is end-to-end encrypted shared credential storage for a pod �
 
 ![Modules → Add-Ons → Password Vault.](https://app.spiritdao.org/images/docs/password-vault/01-enable-vault.png)
 
-## Unlocking the vault (every member, each session)
+## Unlocking the vault (every member, each browser session)
 
 When you open the **Passwords** tab without an unlocked vault, you'll see a **"Set up vault access"** prompt.
 
@@ -22,13 +22,13 @@ When you open the **Passwords** tab without an unlocked vault, you'll see a **"S
 2. Your wallet asks you to sign one message. This is free — it's a signature, not a transaction — and it's how your browser derives your personal encryption key.
 3. Done. The key stays in your browser; it is never sent to the server.
 
-Expect this prompt again each time you come back in a new browser session. Your key is held only for as long as the tab is open, and is deliberately dropped when you close it — so nothing is left behind on a shared or lost machine. Signing again re-derives the same key and your entries are all still there.
+You need to do this once per browser session on each device: expect the prompt again whenever you come back in a new session or on another device. Your key is held only for as long as the tab is open, and is deliberately dropped when you close it — so nothing is left behind on a shared or lost machine. Signing again re-derives the same key and your entries are all still there.
 
 ## Using the vault (members)
 
 - Entries are listed by **label** and **tags** — both searchable. (Labels and tags are the only unencrypted parts, so keep secrets out of them.)
 - Click the **eye icon** to reveal a password, and the **copy icon** to copy it. The clipboard auto-clears after about 30 seconds.
-- If an entry says **"Pending grant"**, it exists but a manager hasn't shared it with your key yet. Nothing to do — a manager will grant it, and it becomes readable on refresh.
+- **New members can't read anything until a manager grants them.** After your first setup, the vault shows how many entries are waiting to be shared with you. A pod manager has to open the vault and tap **Grant all**; the entries become readable after that (refresh the page). Until then there's nothing for you to do.
 
 ![Vault entries. Decryption happens in your browser.](https://app.spiritdao.org/images/docs/password-vault/03-vault-entries.png)
 
