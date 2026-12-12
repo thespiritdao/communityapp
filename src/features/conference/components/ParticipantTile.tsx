@@ -38,7 +38,9 @@ export const ParticipantTile: React.FC<ParticipantTileProps> = ({
   }, [participant]);
 
   const hasVideo = !!participant.getTrackPublication(Track.Source.Camera)?.isSubscribed;
-  const isMuted  = !participant.getTrackPublication(Track.Source.Microphone)?.isMuted === false;
+  // No mic published (no device, or permission denied) counts as muted.
+  const micPub = participant.getTrackPublication(Track.Source.Microphone);
+  const isMuted  = !micPub || micPub.isMuted;
 
   const identity = participant.identity?.toLowerCase() ?? '';
   // participant.name is set from the LiveKit JWT (first_name + last_name from token route).
