@@ -89,11 +89,13 @@ export async function GET() {
       if (p.membership_hat_id?.startsWith('0x')) hatIds.set(p.membership_hat_id, `${p.name} (member)`);
     }
 
-    // 3. Agent display names from configs
+    // 3. Agent display names from configs. Not filtered on
+    // community_agent_enabled: an agent stays in the on-chain registry while
+    // its pod has it switched off, and it should still be named here.
     const { data: modules } = await supabaseAdmin
       .from('pod_modules')
       .select('pod_id, community_agent_config')
-      .eq('community_agent_enabled', true);
+      .not('community_agent_config', 'is', null);
     const nameByWallet = new Map<string, string>();
     for (const m of modules ?? []) {
       const cfg = m.community_agent_config || {};
