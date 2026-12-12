@@ -208,12 +208,34 @@ export function useConferenceRoom({
 
       // 5. Publish local tracks if permitted
       if (tokenResponse.canPublish) {
-        const tracks = await createLocalTracks({ audio: true, video: true });
-        for (const track of tracks) {
-          await lkRoom.localParticipant.publishTrack(track as LocalTrack);
-          if (track.kind === Track.Kind.Audio) setIsAudioMuted(false);
-          if (track.kind === Track.Kind.Video) setIsVideoOff(false);
+        // A missing or blocked camera/mic must not stop anyone joining
+        // (and, for the host, must not stop the room going live).
+        // Try camera + mic, then mic only, then join as a listener.
+        let tracks: LocalTrack[] = [];
+        try {
+          tracks = (await createLocalTracks({ audio: true, video: true })) as LocalTrack[];
+        } catch (e) {
+          console.warn('Camera + mic unavailable, trying mic only', e);
+          try {
+            tracks = (await createLocalTracks({ audio: true, video: false })) as LocalTrack[];
+          } catch (e2) {
+            console.warn('Mic unavailable, joining without camera or mic', e2);
+          }
         }
+        let hasAudio = false;
+        let hasVideo = false;
+        for (const track of tracks) {
+          try {
+            await lkRoom.localParticipant.publishTrack(track);
+            if (track.kind === Track.Kind.Audio) hasAudio = true;
+            if (track.kind === Track.Kind.Video) hasVideo = true;
+          } catch (e) {
+            console.warn('Could not publish local track', e);
+            track.stop();
+          }
+        }
+        setIsAudioMuted(!hasAudio);
+        setIsVideoOff(!hasVideo);
       }
 
       // 6. If host is starting the meeting, mark room as live
@@ -251,17 +273,26 @@ export function useConferenceRoom({
   const toggleAudio = useCallback(async () => {
     const lkRoom = livekitRoomRef.current;
     if (!lkRoom) return;
-    const enabled = lkRoom.localParticipant.isMicrophoneEnabled;
-    await lkRoom.localParticipant.setMicrophoneEnabled(!enabled);
-    setIsAudioMuted(enabled); // if it was enabled, it's now muted
+    const lp = lkRoom.localParticipant;
+    try {
+      // Turning on with no track asks for the mic again, so this doubles as a retry.
+      await lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled);
+    } catch (e) {
+      console.warn('Microphone unavailable', e);
+    }
+    setIsAudioMuted(!lp.isMicrophoneEnabled);
   }, []);
 
   const toggleVideo = useCallback(async () => {
     const lkRoom = livekitRoomRef.current;
     if (!lkRoom) return;
-    const enabled = lkRoom.localParticipant.isCameraEnabled;
-    await lkRoom.localParticipant.setCameraEnabled(!enabled);
-    setIsVideoOff(enabled);
+    const lp = lkRoom.localParticipant;
+    try {
+      await lp.setCameraEnabled(!lp.isCameraEnabled);
+    } catch (e) {
+      console.warn('Camera unavailable', e);
+    }
+    setIsVideoOff(!lp.isCameraEnabled);
   }, []);
 
   // ── Cleanup on unmount ───────────────────────────────────────────────────
