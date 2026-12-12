@@ -157,21 +157,30 @@ export default function KnowledgePage() {
         setCategories(categoriesData || []);
         setItems(itemsData || []);
       } else {
-        // Global content - public only
+        // Global content - public only. Public courses owned by a pod (e.g.
+        // "SpiritDAO Basics", owned by the Executive Pod) are app-wide too.
         const { data: categoriesData, error: categoriesError } = await supabase
           .from('knowledge_categories')
           .select('*')
-          .is('pod_id', null)
           .eq('is_public', true)
+          .or('pod_id.is.null,is_course.eq.true')
           .order('sort_order', { ascending: true });
 
         if (categoriesError) throw categoriesError;
 
+        const podCourseIds = (categoriesData || [])
+          .filter((c) => c.pod_id && c.is_course)
+          .map((c) => c.id);
+
         const { data: itemsData, error: itemsError } = await supabase
           .from('knowledge_items')
           .select('*')
-          .is('pod_id', null)
           .eq('is_public', true)
+          .or(
+            podCourseIds.length
+              ? `pod_id.is.null,category_id.in.(${podCourseIds.join(',')})`
+              : 'pod_id.is.null'
+          )
           .order('sort_order', { ascending: true});
 
         if (itemsError) throw itemsError;
