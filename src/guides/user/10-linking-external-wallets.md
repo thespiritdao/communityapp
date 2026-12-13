@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-16*
 
+[Video walkthrough: Linking an outside wallet](https://youtube.com/shorts/DHgHoPa1QfY)
+
 ## What wallet linking is
 
 When you join SpiritDAO, the app creates a secure embedded wallet for you — that's where your $SELF, accreditations, and community tokens live. But some members also hold tokens in a personal wallet they manage themselves, like MetaMask, Rabby, or Coinbase Wallet.

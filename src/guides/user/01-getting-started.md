@@ -16,6 +16,8 @@ SpiritDAO is federated infrastructure for self-sovereign communities: a 501(c)(3
 
 ## First Time Setup
 
+[Video walkthrough: Create your account](https://youtube.com/shorts/O19_9eMdNWE)
+
 SpiritDAO is open enrollment: download the app, connect with a community, or organize your own. There is no invitation gate.
 
 ### Step 1: Sign In
@@ -167,6 +169,9 @@ A pod's look (see [Pod Faces](18-pod-faces.md)) can change these icons and label
 - Who can host or speak is decided by your roles
 
 ### Knowledge Base
+
+[Video walkthrough: Knowledge Base and Courses](https://youtube.com/shorts/JaMIxHVVz_E)
+
 - Video tutorials for every platform feature
 - Step-by-step written guides
 - Guided tour to walk through the full app in ~2 minutes

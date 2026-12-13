@@ -397,6 +397,8 @@ Create 3 tutorial videos for SpiritDAO:
 
 ### Who Can Apply
 
+[Video walkthrough: Bounties, choosing who can apply](https://youtube.com/shorts/PR4kM2c7uFI)
+
 Every bounty carries one of three eligibility settings. Pick it in the **Who Can Apply** box on the form; the line under it previews exactly who qualifies.
 
 - **Members of this pod.** Only members and leaders of the sponsoring pod. The default.

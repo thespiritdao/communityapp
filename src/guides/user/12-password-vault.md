@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-17*
 
+[Video walkthrough: Password Vault](https://youtube.com/shorts/rKpoypDRz8Y)
+
 ## What the vault is
 
 The Password Vault is end-to-end encrypted shared credential storage for a pod — the right place for a pod's shared service logins, API keys, and admin accounts. **End-to-end encrypted** means encryption and decryption happen in your browser: the server only ever stores scrambled ciphertext. Nobody outside your pod — including SpiritDAO's operators and the database host — can read what's inside.

@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-23*
 
+[Video walkthrough: Inviting people](https://youtube.com/shorts/RLX_UlLwP6w)
+
 ## One place to invite
 
 Everything lives in a single **Invite Friends** panel on your **Identity** page. From there you can copy a link, email it, and — if you lead a pod — send an invite that automatically enrolls the person in that pod.

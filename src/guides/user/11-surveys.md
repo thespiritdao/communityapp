@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-17*
 
+[Video walkthrough: Surveys](https://youtube.com/shorts/6kj0rhLEars)
+
 ## What surveys are
 
 Surveys let pod leaders ask their members structured questions — satisfaction checks, planning input, quick polls — and see the results in one place. They're lighter than governance proposals: no voting thresholds, no on-chain records, just a way to gather input.
