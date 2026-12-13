@@ -1,5 +1,7 @@
 # Events & Community Calendar Guide
 
+[Video walkthrough: Events (find, register, check in, host)](https://youtu.be/hNZp2k2x3Kw)
+
 ## What are Events in SpiritDAO?
 
 Events are community gatherings organised by pods:

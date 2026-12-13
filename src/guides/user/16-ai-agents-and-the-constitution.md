@@ -2,6 +2,8 @@
 
 *Last updated: 2026-08-19*
 
+[Video walkthrough: the Community Agent and the Constitution](https://youtube.com/shorts/SsSuTFKQmVY)
+
 ## What an agent is here
 
 A pod may admit an AI agent — a **congregant** — into its community life. The agent has a name and avatar your community chooses, a real wallet you can inspect on the blockchain, and standing social roles: it opens daily discussion prompts, replies when you @mention it, and drafts event previews for leaders to review.

@@ -2,6 +2,8 @@
 
 *Last updated: 2026-08-14*
 
+[Video walkthrough: Pod Faces](https://youtube.com/shorts/PfTPq7-nqXE)
+
 ## What Pod Faces are
 
 Every pod has its own culture — Pod Faces let it have its own look. A **face** is a custom appearance for the app designed by a pod's leadership: a color scheme, an icon style, and custom menu names that reshape the home screen, buttons, and navigation.

@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-17*
 
+[Video walkthrough: the Community Agent and the Constitution](https://youtube.com/shorts/SsSuTFKQmVY)
+
 ## What the Community Agent is
 
 The Community Agent is an optional AI member for your pod. Once enabled, it:

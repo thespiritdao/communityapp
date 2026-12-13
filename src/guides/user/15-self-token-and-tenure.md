@@ -2,6 +2,8 @@
 
 *Last updated: 2026-07-17*
 
+[Video walkthrough: $SELF and Tenure](https://youtube.com/shorts/R3ypY5wwQu0)
+
 ## What $SELF is
 
 $SELF is SpiritDAO's participation token. You can't buy it and you can't be sent it — the only way to get $SELF is to **show up and participate**. It represents verified time given to the community.

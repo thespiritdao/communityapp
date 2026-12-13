@@ -1,5 +1,7 @@
 # Video Chat & Conferencing Guide
 
+[Video walkthrough: Video calls](https://youtube.com/shorts/jZ2hJj16uIQ)
+
 ## What is Video Chat in SpiritDAO?
 
 SpiritDAO includes real-time video directly in the app, no external tools required. There are three ways to meet:

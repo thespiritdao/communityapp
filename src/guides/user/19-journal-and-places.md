@@ -2,6 +2,8 @@
 
 *Last updated: 2026-09-10*
 
+[Video walkthrough: Journal and Places](https://youtube.com/shorts/Shs8HQNF4wc)
+
 Two ways for a community to keep track of itself: a **Journal** for what you
 are thinking and deciding, and **Places** for where things are.
 
