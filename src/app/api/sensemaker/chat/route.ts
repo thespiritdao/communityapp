@@ -2,7 +2,9 @@
 
 import { sensemakerAllowedOrigins } from '@/config/deployment.server';
 import { pineconeIndexName } from '@/config/deployment.server';
-import { NextRequest, NextResponse } from 'next/server';
+import { appHost } from '@/config/deployment';
+import { createHmac } from 'crypto';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { classifyQuery } from '@/services/sensemaker/routingService';
 import { queryPinecone } from '@/services/sensemaker/pineconeService';
 import { generateResponse } from '@/services/sensemaker/responseService';
@@ -97,22 +99,34 @@ export async function POST(req: NextRequest) {
     }
 
     step = 'parse';
-    const { message, conversationHistory, sessionId } = await req.json();
+    const body = await req.json();
+    const message = body?.message;
+    const sessionId =
+      typeof body?.sessionId === 'string' ? body.sessionId.slice(0, 100) : null;
 
     // Validate input
     if (!message || typeof message !== 'string') {
       return NextResponse.json(
         { error: 'Message is required and must be a string' },
-        { status: 400 },
+        { status: 400, headers: corsHeaders(req) },
       );
     }
 
     if (message.trim().length === 0) {
       return NextResponse.json(
         { error: 'Message cannot be empty' },
-        { status: 400 },
+        { status: 400, headers: corsHeaders(req) },
       );
     }
+
+    // Every character here is paid for in tokens, and the endpoint is public.
+    if (message.length > MAX_MESSAGE_CHARS) {
+      return NextResponse.json(
+        { error: `Please keep questions under ${MAX_MESSAGE_CHARS} characters.` },
+        { status: 400, headers: corsHeaders(req) },
+      );
+    }
+    const conversationHistory = sanitizeHistory(body?.conversationHistory);
 
     // Step 1: Classify the query
     step = 'classify';
@@ -131,7 +145,7 @@ export async function POST(req: NextRequest) {
       message,
       contexts,
       queryType,
-      conversationHistory || [],
+      conversationHistory,
     );
 
     console.log('[Sensemaker Chat] Response generated successfully');
@@ -144,10 +158,11 @@ export async function POST(req: NextRequest) {
     const responseTime = Date.now() - startTime;
     const topRelevanceScore = contexts.length > 0 ? contexts[0].score : null;
 
-    // Log conversation to database (async, don't block response)
-    logConversation({
+    // Log the exchange after the response is sent. `after` keeps the function alive until the
+    // write finishes; a bare un-awaited promise can be dropped when Vercel freezes the function.
+    const logInput = {
       bearerToken: req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || null,
-      sessionId: sessionId || null,
+      sessionId,
       userMessage: message,
       assistantResponse: response,
       queryType,
@@ -155,11 +170,12 @@ export async function POST(req: NextRequest) {
       contextCount: contexts.length,
       relevanceScore: topRelevanceScore,
       responseTimeMs: responseTime,
-      conversationHistory: conversationHistory || [],
-    }).catch((error) => {
-      console.error('[Sensemaker Chat] Failed to log conversation:', error);
-      // Don't fail the request if logging fails
-    });
+      conversationHistory,
+      source: requestSource(req),
+      ipHash: hashIp(clientIp),
+      userAgent: req.headers.get('user-agent')?.slice(0, 200) || null,
+    };
+    after(() => logConversation(logInput));
 
     console.log('─────────────────────────────────────────────');
 
@@ -171,7 +187,7 @@ export async function POST(req: NextRequest) {
         model,
         contextCount: contexts.length,
         timestamp: new Date().toISOString(),
-        sessionId: sessionId || null,
+        sessionId,
       },
       {
         headers: {
@@ -264,8 +280,53 @@ export async function GET(req: NextRequest) {
   );
 }
 
+/** Longest question accepted, and longest history message passed on to the model. */
+const MAX_MESSAGE_CHARS = 4000;
+/** The response service keeps the last 6 history messages; accept no more than that. */
+const MAX_HISTORY_MESSAGES = 6;
+
+type HistoryMessage = { role: 'user' | 'assistant'; content: string };
+
+/** Keep only well-formed, length-capped history entries (the client controls this field). */
+function sanitizeHistory(raw: unknown): HistoryMessage[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (m): m is HistoryMessage =>
+        !!m &&
+        (m.role === 'user' || m.role === 'assistant') &&
+        typeof m.content === 'string',
+    )
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((m) => ({ role: m.role, content: m.content.slice(0, MAX_MESSAGE_CHARS) }));
+}
+
+/** Which site sent the request: the app, the website, another allowed origin, or a script. */
+function requestSource(req: NextRequest): string {
+  const origin = req.headers.get('origin');
+  if (!origin) return 'direct';
+  let host: string;
+  try {
+    host = new URL(origin).host;
+  } catch {
+    return 'unknown';
+  }
+  if (host === appHost()) return 'app';
+  if (host === 'spiritdao.org' || host === 'www.spiritdao.org') return 'website';
+  return host.slice(0, 100);
+}
+
+/** Same IP -> same value, without storing the IP itself. */
+function hashIp(ip: string): string | null {
+  const secret =
+    process.env.SENSEMAKER_LOG_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!ip || !secret) return null;
+  return createHmac('sha256', secret).update(ip).digest('hex').slice(0, 16);
+}
+
 /**
- * Log conversation to Supabase for analytics and debugging
+ * Log one exchange (the question and the answer) to sensemaker_conversations.
+ * Never throws: a logging failure must not affect the chat.
  */
 async function logConversation({
   sessionId,
@@ -278,6 +339,9 @@ async function logConversation({
   responseTimeMs,
   conversationHistory,
   bearerToken,
+  source,
+  ipHash,
+  userAgent,
 }: {
   bearerToken: string | null;
   sessionId: string | null;
@@ -288,7 +352,10 @@ async function logConversation({
   contextCount: number;
   relevanceScore: number | null;
   responseTimeMs: number;
-  conversationHistory: any[];
+  conversationHistory: HistoryMessage[];
+  source: string;
+  ipHash: string | null;
+  userAgent: string | null;
 }) {
   try {
     // Attribute the log to a member only when the request carries their
@@ -309,35 +376,39 @@ async function logConversation({
       walletAddress = profile?.wallet_address || null;
     }
 
-    // Log user message
-    await supabaseAdmin.from('sensemaker_conversations').insert({
+    const shared = {
       user_id: user?.id || null,
       user_address: walletAddress,
-      role: 'user',
-      content: userMessage,
-      query_type: null,
-      model: null,
-      context_count: null,
-      response_time_ms: null,
       session_id: sessionId,
-      conversation_history: conversationHistory,
-      relevance_score: null,
-    });
+      source,
+      ip_hash: ipHash,
+      user_agent: userAgent,
+    };
 
-    // Log assistant response
-    await supabaseAdmin.from('sensemaker_conversations').insert({
-      user_id: user?.id || null,
-      user_address: walletAddress,
-      role: 'assistant',
-      content: assistantResponse,
-      query_type: queryType,
-      model: model,
-      context_count: contextCount,
-      response_time_ms: responseTimeMs,
-      session_id: sessionId,
-      conversation_history: conversationHistory,
-      relevance_score: relevanceScore,
-    });
+    // Both rows in one insert, so a question is never logged without its answer.
+    // supabase-js reports failures in `error` rather than throwing, so check it.
+    const { error } = await supabaseAdmin.from('sensemaker_conversations').insert([
+      {
+        ...shared,
+        role: 'user',
+        content: userMessage,
+        conversation_history: conversationHistory,
+      },
+      {
+        ...shared,
+        role: 'assistant',
+        content: assistantResponse,
+        query_type: queryType,
+        model,
+        context_count: contextCount,
+        response_time_ms: responseTimeMs,
+        relevance_score: relevanceScore,
+      },
+    ]);
+    if (error) {
+      console.error('[Sensemaker Chat] Logging insert failed:', error.message);
+      return;
+    }
 
     console.log('[Sensemaker Chat] Conversation logged to database');
   } catch (error) {
