@@ -632,7 +632,14 @@ const EventManagementRow: React.FC<EventManagementRowProps> = ({
 
     try {
       const smartAccount = currentUser.evmSmartAccounts[0];
-      const EVENT_MANAGER_CONTRACT = CONTRACT_ADDRESSES.EVENT_MANAGER;
+      // Events live on the EventManager they were created on. Older events
+      // were created on a previous EventManager, so prefer the address stored
+      // on the event and fall back to the current one.
+      const storedContract = event.registration_contract_address;
+      const EVENT_MANAGER_CONTRACT =
+        storedContract && /^0x[0-9a-fA-F]{40}$/.test(storedContract)
+          ? storedContract
+          : CONTRACT_ADDRESSES.EVENT_MANAGER;
 
       console.log('🚀 Cancelling event on blockchain via CDP:', {
         eventId: blockchainEventId,
@@ -647,12 +654,45 @@ const EventManagementRow: React.FC<EventManagementRowProps> = ({
       });
 
       // Check event status on-chain before attempting cancellation
-      const onChainEvent = await publicClient.readContract({
-        address: EVENT_MANAGER_CONTRACT as `0x${string}`,
-        abi: EventManagerABI,
-        functionName: 'getEvent',
-        args: [blockchainEventId],
-      }) as any;
+      let onChainEvent: any;
+      try {
+        onChainEvent = await publicClient.readContract({
+          address: EVENT_MANAGER_CONTRACT as `0x${string}`,
+          abi: EventManagerABI,
+          functionName: 'getEvent',
+          args: [blockchainEventId],
+        });
+      } catch (readError: any) {
+        const reason = `${readError?.shortMessage || ''} ${readError?.message || ''}`;
+        if (!/Event not found/i.test(reason)) throw readError;
+
+        // The event has a blockchain ID in the database but was never created
+        // on-chain (e.g. bulk-imported recurring events). Nobody could have
+        // paid on-chain, so there is nothing to refund: cancel in the database.
+        console.warn('⚠️ Event not on-chain; cancelling in database only:', {
+          eventId: blockchainEventId,
+          contract: EVENT_MANAGER_CONTRACT,
+        });
+        const success = await cancelEvent(false);
+        setCancellingEvent(false);
+        setShowCancelDialog(false);
+        if (!success) {
+          toast({
+            title: 'Cancellation Failed',
+            description: 'Failed to cancel event. Please try again.',
+            variant: 'destructive',
+          });
+          return;
+        }
+        toast({
+          title: 'Event Cancelled',
+          description: 'Event cancelled. It was not on the blockchain, so no refunds were needed.',
+          variant: 'success',
+        });
+        await sendCancellationNotifications(event);
+        window.location.reload();
+        return;
+      }
 
       const statusNames = ['Created', 'Active', 'Completed', 'Cancelled'];
       const currentStatus = statusNames[onChainEvent.status] || 'Unknown';
