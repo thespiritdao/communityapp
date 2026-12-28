@@ -395,6 +395,15 @@ Create 3 tutorial videos for SpiritDAO:
 - Upload to YouTube
 ```
 
+### Expected Outcome (Optional)
+
+Approving the work says the task was done. The **Expected outcome** section asks
+what it should change, how you will know, and when to check. On the review date
+you and the pod's leaders are reminded to post what happened. It does not affect
+payment. It can't be edited later, and you can add one you skipped by opening the
+bounty before anyone is assigned. See
+[Outcomes](03-governance-voting.md#outcomes-what-happened-after-the-vote).
+
 ### Who Can Apply
 
 [Video walkthrough: Bounties, choosing who can apply](https://youtube.com/shorts/PR4kM2c7uFI)

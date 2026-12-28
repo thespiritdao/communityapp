@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useToast } from '@/components/ui/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useBountyV2 } from '../hooks/useBountyV2';
 // import { usePodFactoryPermissions } from '@/features/pods/hooks/usePodFactoryPermissions'; // OLD: On-chain factory check
@@ -31,6 +32,10 @@ import { RegisterPodButton } from '@/features/pods/components/RegisterPodButton'
 import { pinJsonViaServer } from '@/lib/ipfsPinClient';
 import { useCredentialOptions } from '../hooks/useBountyEligibility';
 import { describeGate, type CredentialGate } from '../lib/eligibility';
+import { ExpectedOutcomeFields } from '@/features/governance/outcomes/ExpectedOutcomeFields';
+import { PastOutcomes } from '@/features/governance/outcomes/OutcomesList';
+import { draftError, emptyDraft } from '@/features/governance/outcomes/outcomes';
+import { saveDraftAfterCreate } from '@/features/governance/outcomes/outcomeService';
 
 export interface BountyFormV2Data {
   title: string;
@@ -110,6 +115,24 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
     bids_accepted_count: 0,
   });
 
+  // Optional: what the bounty should achieve, saved beside it once it exists.
+  const [outcomeDraft, setOutcomeDraft] = useState(() => emptyDraft());
+  const outcomeError = draftError(outcomeDraft);
+  const outcomeDraftRef = useRef(outcomeDraft); // like formDataRef: latest value for the save
+  useEffect(() => {
+    outcomeDraftRef.current = outcomeDraft;
+  }, [outcomeDraft]);
+  const { toast } = useToast();
+  const saveOutcomeFor = async (newBountyId: string) => {
+    if (await saveDraftAfterCreate({ bountyId: newBountyId }, outcomeDraftRef.current)) return;
+    toast({
+      title: 'Expected outcome not saved',
+      description:
+        'Your bounty was created. Open it and choose "Add the expected outcome" to try again.',
+      variant: 'destructive',
+    });
+  };
+
   // Credentials the creator may gate on: only what their managed pods issue.
   const { options: credentialOptions, loading: credentialsLoading } = useCredentialOptions(
     managablePods,
@@ -165,9 +188,10 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
       formData.value.amount &&
       parseFloat(formData.value.amount) > 0 &&
       formData.podId &&
-      (formData.funding_source !== 'pod_treasury' || canUseTreasury)
+      (formData.funding_source !== 'pod_treasury' || canUseTreasury) &&
+      !outcomeError
     );
-  }, [formData, canUseTreasury]);
+  }, [formData, canUseTreasury, outcomeError]);
 
   // Filter pods user can manage (exclude Top Hat and system pods)
   // managablePods now comes from useBountyManagementAccess hook
@@ -706,6 +730,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
               } else {
                 const saveData = await saveResponse.json();
                 console.log('✅ Bounty saved to database successfully:', saveData);
+                await saveOutcomeFor(saveData.bounty.id);
                 setTransactionStatus('✅ Bounty created successfully!');
                 // Clear sessionStorage
                 if (typeof window !== 'undefined') {
@@ -741,9 +766,14 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
 
         // Save without on-chain bountyId (will be updated later)
         console.log('💾 Initiating database save with pending status...');
+        // The route refuses a save without a session token.
+        const authToken = await ensureAuthToken();
         fetch('/api/bounty/create', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(authToken ? { 'Authorization': `Bearer ${authToken}` } : {}),
+          },
           body: JSON.stringify({
             bountyId: null, // Will be updated when transaction confirms
             transactionHash: userOpHash, // User operation hash
@@ -781,6 +811,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
             } else {
               const saveData = await saveResponse.json();
               console.log('✅ Bounty saved to database with pending status:', saveData);
+              await saveOutcomeFor(saveData.bounty.id);
               setTransactionStatus('✅ Bounty submitted! It will appear once confirmed on-chain.');
               // Clear sessionStorage
               if (typeof window !== 'undefined') {
@@ -1493,6 +1524,14 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
           </Alert>
         </div>
 
+        {formData.podId && <PastOutcomes scope={formData.podId} />}
+        <ExpectedOutcomeFields
+          value={outcomeDraft}
+          onChange={setOutcomeDraft}
+          allowPrivate
+          error={outcomeError}
+        />
+
         {/* Transaction Error */}
         {errors.transaction && (
           <Alert
@@ -1564,7 +1603,7 @@ export const BountyFormV2: React.FC<BountyFormV2Props> = ({
                       });
                       handleCreateBountyTransaction();
                     }}
-                    disabled={isTransactionPending || !currentUser?.evmSmartAccounts?.[0]}
+                    disabled={isTransactionPending || !currentUser?.evmSmartAccounts?.[0] || !!outcomeError}
                     className="w-full disabled:bg-gray-400 disabled:cursor-not-allowed font-medium py-2 px-4 rounded transition-colors hover:opacity-90"
                   >
                     {isTransactionPending ? (

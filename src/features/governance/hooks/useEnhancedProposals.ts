@@ -14,6 +14,8 @@ import { CONTRACT_ADDRESSES } from '@/config/contracts';
 
 export interface EnhancedProposal {
   id: string;
+  /** On-chain proposals: their proposal_metadata row, which outcome records attach to. */
+  metadata_id?: string;
   title: string;
   body: string;
   type: 'governance' | 'pod_creation' | 'pod_level'; // ✅ NEW: pod-level proposals
@@ -158,6 +160,7 @@ export const useEnhancedProposals = () => {
 
         onChainProposalsToAdd.push({
           id: proposal.id,
+          metadata_id: proposal.metadata?.id,
           title: proposal.title,
           body: proposal.body,
           type: 'governance',

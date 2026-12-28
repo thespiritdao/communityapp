@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import { normalizeProposalBody } from '../utils/proposalContent';
 import type { EnhancedProposal } from '../hooks/useEnhancedProposals';
 import { determineProposalResult } from '@/features/governance/services/proposalResultEngine';
+import { OutcomeRecord } from '@/features/governance/outcomes/OutcomeRecord';
 import { PLATFORM_DEFAULTS } from '@/features/pods/services/podGovernanceConfigService';
 
 interface ProposalModalProps {
@@ -134,6 +135,27 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               {normalizeProposalBody(proposal.body)}
             </ReactMarkdown>
           </div>
+
+          {/* What it is expected to achieve and, later, what happened */}
+          {proposal.type === 'pod_level' && (
+            <OutcomeRecord
+              target={{ podProposalId: proposal.id }}
+              creator={proposal.created_by}
+              canStillAdd={proposal.status === 'proposed' || proposal.status === 'active'}
+              allowPrivate
+            />
+          )}
+          {proposal.type === 'governance' && proposal.metadata_id && (
+            <OutcomeRecord
+              target={{ proposalMetadataId: proposal.metadata_id }}
+              creator={proposal.created_by}
+              // Same three-day window as outcome_checks_stamp() in the database.
+              canStillAdd={
+                Date.now() - new Date(proposal.created_at).getTime() < 3 * 86_400_000
+              }
+              allowPrivate={!!proposal.pod_id}
+            />
+          )}
 
           {/* Vote Counts (if available) */}
           {proposal.scores && proposal.scores.length > 0 && (

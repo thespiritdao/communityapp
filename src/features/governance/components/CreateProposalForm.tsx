@@ -19,6 +19,13 @@ import { ProposalThreadSelector } from './ProposalThreadSelector';
 import { ThresholdPicker, type ThresholdPreset } from '@/features/pods/components/ThresholdPicker';
 import { getPodGovernanceConfig, type PodGovernanceConfig } from '@/features/pods/services/podGovernanceConfigService';
 import { insertProposalMetadata } from '@/features/governance/services/proposalMetadataService';
+import { ExpectedOutcomeFields } from '@/features/governance/outcomes/ExpectedOutcomeFields';
+import { PastOutcomes } from '@/features/governance/outcomes/OutcomesList';
+import { draftError, emptyDraft } from '@/features/governance/outcomes/outcomes';
+import {
+  saveDraftAfterCreate,
+  saveDraftForOnchainProposal,
+} from '@/features/governance/outcomes/outcomeService';
 
 const AdvocateMembershipABI = MembershipTokenV2ABIJson as Abi;
 const DAOGovernorABI = DAOGovernorABIJson as Abi;
@@ -321,6 +328,9 @@ export function CreateProposalForm({
     governanceTier: 'POD_OPERATIONAL',
     approvalOverrideBps: null,
   });
+  // Optional: what the proposal should achieve, saved beside it once it exists.
+  const [outcomeDraft, setOutcomeDraft] = useState(() => emptyDraft());
+  const outcomeError = draftError(outcomeDraft);
   const [userTokens, setUserTokens] = useState<{ id: string; label: string }[]>(
     [],
   );
@@ -937,6 +947,7 @@ export function CreateProposalForm({
       hasBody: formData.body.trim().length > 0,
       notDelegating: !isDelegating,
       noValidationError: !validationError,
+      outcomeComplete: !outcomeError,
       argsValid:
         proposalArgs &&
         proposalArgs[0].length > 0 &&
@@ -953,6 +964,7 @@ export function CreateProposalForm({
     formData.body,
     isDelegating,
     validationError,
+    outcomeError,
     proposalArgs,
   ]);
 
@@ -1267,6 +1279,14 @@ export function CreateProposalForm({
     }
   };
 
+  const warnOutcomeNotSaved = () =>
+    toast({
+      title: 'Expected outcome not saved',
+      description:
+        'Your proposal was created. Open it on the Vote tab and choose "Add the expected outcome" to try again.',
+      variant: 'destructive',
+    });
+
   // CDP transaction handler for proposal creation
   const handleCDPProposalCreation = useCallback(async () => {
     if (!currentUser?.evmSmartAccounts?.[0] || !proposalArgs) {
@@ -1344,10 +1364,11 @@ export function CreateProposalForm({
         const proposalForumThreadId = formData.forumThreadId;
 
         setFormData({ title: '', body: '', forumThreadId: '', selectedToken: '', governanceTier: 'POD_OPERATIONAL', approvalOverrideBps: null });
+        setOutcomeDraft(emptyDraft());
         setHasInteracted(false);
 
         try {
-          await GovernanceService.createPodLevelProposal({
+          const proposalId = await GovernanceService.createPodLevelProposal({
             title: proposalTitle,
             description: proposalBody,
             pod_id: (proposalTokenId && proposalTokenId !== 'dao-wide') ? proposalTokenId : null,
@@ -1361,6 +1382,10 @@ export function CreateProposalForm({
           });
 
           console.log('✅ [POD_OPERATIONAL] Proposal saved to DB');
+          const outcomeSaved = await saveDraftAfterCreate(
+            { podProposalId: proposalId },
+            outcomeDraft,
+          );
           setSubmissionStatus('✅ Proposal created successfully!');
           setTimeout(() => setSubmissionStatus(''), 3000);
 
@@ -1368,6 +1393,7 @@ export function CreateProposalForm({
             title: '✅ Proposal Created',
             description: 'Your operational proposal is now open for voting in your pod.',
           });
+          if (!outcomeSaved) warnOutcomeNotSaved();
 
           onSuccess?.();
           setTimeout(() => refreshNotifications(), 2000);
@@ -1497,6 +1523,7 @@ export function CreateProposalForm({
         governanceTier: 'POD_OPERATIONAL',
         approvalOverrideBps: null,
       });
+      setOutcomeDraft(emptyDraft());
 
       // Use a temporary ID based on the user operation hash
       const tempProposalId = txHash ? `temp_${txHash.slice(2, 10)}` : null;
@@ -1518,6 +1545,11 @@ export function CreateProposalForm({
           }).catch((e) =>
             console.error('❌ Error inserting proposal metadata:', e),
           );
+
+          // Before the confirmation step below swaps the temporary id.
+          if (!(await saveDraftForOnchainProposal(tempProposalId, outcomeDraft))) {
+            warnOutcomeNotSaved();
+          }
 
           setSubmissionStatus('⏳ Waiting for blockchain confirmation (this may take 30-60 seconds)...');
 
@@ -1594,7 +1626,7 @@ export function CreateProposalForm({
         variant: 'destructive',
       });
     }
-  }, [currentUser, proposalArgs, sendUserOperation, formData, address, toast, hasProcessedProposal, onSuccess, refreshNotifications, podsWithGovernancePermission]);
+  }, [currentUser, proposalArgs, sendUserOperation, formData, outcomeDraft, address, toast, hasProcessedProposal, onSuccess, refreshNotifications, podsWithGovernancePermission]);
 
   // Validate transaction data before rendering Transaction
   const transactionData = {
@@ -2158,6 +2190,17 @@ export function CreateProposalForm({
                     </div>
                   );
                 })()}
+
+              {formData.selectedToken && <PastOutcomes scope={formData.selectedToken} />}
+              <ExpectedOutcomeFields
+                value={outcomeDraft}
+                onChange={(next) => {
+                  setOutcomeDraft(next);
+                  setHasInteracted(true);
+                }}
+                allowPrivate={!!formData.selectedToken && formData.selectedToken !== 'dao-wide'}
+                error={outcomeError}
+              />
             </div>
 
 
@@ -2220,6 +2263,7 @@ export function CreateProposalForm({
                       <li>• Token selection is required</li>
                     )}
                     {isDelegating && <li>• Delegation in progress</li>}
+                    {outcomeError && <li>• {outcomeError}</li>}
                     {validationError && (
                       <li>• Validation error: {validationError}</li>
                     )}

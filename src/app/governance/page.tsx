@@ -6,6 +6,7 @@ import CreateProposalForm from '@/features/governance/components/CreateProposalF
 import VoteButton from '@/features/governance/components/VoteButton';
 import { EnhancedVoteButton } from '@/features/governance/components/EnhancedVoteButton';
 import { ProposalModal } from '@/features/governance/components/ProposalModal';
+import { OutcomesList } from '@/features/governance/outcomes/OutcomesList';
 import { useEnhancedProposals } from '@/features/governance/hooks/useEnhancedProposals';
 import { useGovernanceForumPosts } from '@/features/governance/hooks/useGovernanceForumPosts';
 import { proposalExcerpt } from '@/features/governance/utils/proposalContent';
@@ -17,7 +18,9 @@ import { FeatureErrorBoundary } from '@/components/ErrorBoundary/FeatureErrorBou
 
 export default function GovernancePage() {
   const { address, isInitializing } = useCDPStatus();
-  const [activeTab, setActiveTab] = useState<'vote' | 'propose'>('vote');
+  const [activeTab, setActiveTab] = useState<'vote' | 'propose' | 'outcomes'>('vote');
+  // ?outcome=<id>, the link in review reminders, opens that record.
+  const [focusOutcomeId, setFocusOutcomeId] = useState<string | null>(null);
   const [selectedProposal, setSelectedProposal] = useState<EnhancedProposal | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [proposalFilter, setProposalFilter] = useState<'all' | 'votable'>('votable');
@@ -94,6 +97,11 @@ export default function GovernancePage() {
     [proposalsLoading, enhancedProposals, selectedProposal?.id],
   );
 
+  const handleOutcomeLink = useCallback((outcomeId: string) => {
+    setFocusOutcomeId(outcomeId);
+    setActiveTab('outcomes');
+  }, []);
+
   const closeProposalModal = () => {
     setIsModalOpen(false);
     setSelectedProposal(null);
@@ -139,6 +147,7 @@ export default function GovernancePage() {
       <Suspense fallback={null}>
         <ProposalDeepLink
           onResolve={handleDeepLink}
+          onOutcome={handleOutcomeLink}
           closeNonce={closeNonce}
         />
       </Suspense>
@@ -166,7 +175,7 @@ export default function GovernancePage() {
             <div className="inline-flex rounded-lg bg-white shadow-md p-1">
               <button
                 onClick={() => setActiveTab('vote')}
-                className="px-6 py-2 rounded-md font-medium transition-all duration-200"
+                className="px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200"
                 style={{
                   backgroundColor: activeTab === 'vote' ? '#2F5D50' : 'transparent',
                   color: activeTab === 'vote' ? '#FFFFFF' : '#2F5D50',
@@ -176,13 +185,23 @@ export default function GovernancePage() {
               </button>
               <button
                 onClick={() => setActiveTab('propose')}
-                className="px-6 py-2 rounded-md font-medium transition-all duration-200"
+                className="px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200"
                 style={{
                   backgroundColor: activeTab === 'propose' ? '#2F5D50' : 'transparent',
                   color: activeTab === 'propose' ? '#FFFFFF' : '#2F5D50',
                 }}
               >
                 Propose
+              </button>
+              <button
+                onClick={() => setActiveTab('outcomes')}
+                className="px-4 sm:px-6 py-2 rounded-md font-medium transition-all duration-200"
+                style={{
+                  backgroundColor: activeTab === 'outcomes' ? '#2F5D50' : 'transparent',
+                  color: activeTab === 'outcomes' ? '#FFFFFF' : '#2F5D50',
+                }}
+              >
+                Outcomes
               </button>
             </div>
           </div>
@@ -478,6 +497,13 @@ export default function GovernancePage() {
               <CreateProposalForm onSuccess={handleProposalCreated} />
             </section>
           )}
+
+          {/* What past decisions were expected to achieve, and what happened */}
+          {activeTab === 'outcomes' && (
+            <section aria-label="Decision outcomes">
+              <OutcomesList focusId={focusOutcomeId} />
+            </section>
+          )}
         </main>
 
         {/* Proposal Detail Modal */}
@@ -503,9 +529,11 @@ export default function GovernancePage() {
  */
 function ProposalDeepLink({
   onResolve,
+  onOutcome,
   closeNonce,
 }: {
   onResolve: (proposalId: string) => void;
+  onOutcome: (outcomeId: string) => void;
   closeNonce: number;
 }) {
   const searchParams = useSearchParams();
@@ -517,6 +545,11 @@ function ProposalDeepLink({
       onResolve(deepLinkProposalId);
     }
   }, [deepLinkProposalId, onResolve]);
+
+  const outcomeId = searchParams?.get('outcome') ?? null;
+  useEffect(() => {
+    if (outcomeId) onOutcome(outcomeId);
+  }, [outcomeId, onOutcome]);
 
   // When the modal closes, strip ?proposal= from the URL.
   useEffect(() => {

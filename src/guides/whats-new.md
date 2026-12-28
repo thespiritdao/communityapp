@@ -5,6 +5,24 @@ recent first.
 
 ---
 
+## December 2026 — Outcomes: did it work?
+
+### Record what you expect, then what happened
+Proposals and bounties now have an optional **Expected outcome** section: what
+should change, how you will know, whose experience might prove it wrong, and a
+review date. On that date the creator and the pod's leaders are reminded to post
+what really happened next to it. Neither can be rewritten afterwards; a
+correction is added below the review it corrects.
+
+### A new Outcomes tab
+**Governance → Outcomes** lists what is ready to review, what is coming up and
+what has been reviewed. When you write a new proposal or bounty, the form shows
+what happened after that pod's last few decisions. Any record can be downloaded.
+
+See [Outcomes in the governance guide](user/03-governance-voting.md#outcomes-what-happened-after-the-vote).
+
+---
+
 ## November 2026 — SpiritDAO is open source
 
 ### The code is public

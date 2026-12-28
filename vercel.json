@@ -37,6 +37,10 @@
       "schedule": "*/30 * * * *"
     },
     {
+      "path": "/api/cron/outcome-reviews",
+      "schedule": "0 15 * * *"
+    },
+    {
       "path": "/api/cron/community-agent/renewal-referendums",
       "schedule": "0 6 * * *"
     },

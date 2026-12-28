@@ -268,6 +268,14 @@ supported path and the app will not show it.
 
 ![Create proposal: title, description, tier.](https://app.spiritdao.org/images/docs/governance/05-create-proposal.png)
 
+**Expected Outcome (Optional):**
+- What you expect to happen, and how you will know
+- Whose experience might prove it wrong
+- A review date (30 days out unless you change it)
+- It can't be edited after you submit, so voters see what was promised
+
+See [Outcomes: What Happened After the Vote](#outcomes-what-happened-after-the-vote).
+
 ### Step 4: Review Requirements
 Before submitting, system checks:
 - ✅ Wallet connected
@@ -292,6 +300,53 @@ After creating:
 - Explain in Discord/social
 - Answer questions
 - Be responsive to feedback
+
+---
+
+## Outcomes: What Happened After the Vote
+
+A vote records what a community decided. An outcome review records whether it
+worked. It has no power of its own: it never reopens a vote or moves funds.
+
+### Before the decision
+Fill in **Expected outcome** when you create a proposal or a bounty. For
+example: "We expect at least 8 of 12 registered members to check in. Last time
+it was 6 of 12." Voters see it when they open the proposal. If you skipped it,
+you can still open your own proposal and choose **Add the expected outcome**:
+while voting is open for a pod proposal, within three days for an on-chain
+proposal, and until someone is assigned for a bounty.
+
+When you pick a pod, the form also shows **What happened last time**: that
+pod's most recent reviewed decisions.
+
+### On the review date
+The person who created it and the pod's leaders get one reminder. Any of them
+can post what happened from **Governance → Outcomes**, or from the proposal or
+bounty itself:
+- **Result:** Met, Partly met, Not met, or Can't tell yet
+- **What happened**
+- **What is still open**, such as who you did not hear from
+- **What to do differently next time**
+
+For a DAO-wide proposal, only the proposer is reminded and can post. Rejected
+proposals and cancelled bounties are not reviewed.
+
+### Corrections
+Reviews can't be edited or removed. If something was wrong, choose **Add a
+correction**. The earlier review stays visible with the correction below it.
+
+### Who can see it
+- **Pod proposals and bounties:** members of the pod
+- **DAO-wide proposals, and bounties open to any member:** every signed-in member
+- **Keep the written review to pod leaders:** tick this when you create it if the
+  result will involve personal details. Members still see the expected outcome
+  and whether it was met. Pod leaders and the creator read the rest.
+
+Leave names and personal details out unless the person agreed.
+
+### Keep a copy
+**Download this record** saves the expected outcome and every review you can
+see as a text file.
 
 ---
 

@@ -55,6 +55,7 @@ import type { BountyV2 } from '../hooks/useBountyV2';
 import { useBountyEligibility } from '../hooks/useBountyEligibility';
 import { describeGate, gateFromRow, type BountyGate } from '../lib/eligibility';
 import { UserProfileDisplay } from '@/components/UserProfileDisplay';
+import { OutcomeRecord } from '@/features/governance/outcomes/OutcomeRecord';
 import { usePods } from '@/features/pods/hooks/usePods';
 import { useTokenBalances } from '@/context/TokenBalancesContext';
 
@@ -860,6 +861,14 @@ export const BountyManagement: React.FC<BountyManagementProps> = ({
                                     </div>
                                   );
                                 })()}
+
+                                {/* What it is expected to achieve and, later, what happened */}
+                                <OutcomeRecord
+                                  target={{ bountyId: bounty.id }}
+                                  creator={bounty.creator}
+                                  canStillAdd={bounty.status === 0}
+                                  allowPrivate
+                                />
 
                                 {/* Bid Action for eligible users */}
                                 {(() => {

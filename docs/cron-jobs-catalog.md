@@ -1,6 +1,6 @@
 # Cron Jobs — Catalog
 
-*Last updated: 2026-05-23*
+*Last updated: 2026-12-28*
 
 All cron jobs run on Vercel's cron scheduler, defined in
 `vercel.json`. Each job is a route under `src/app/api/cron/`. This
@@ -18,6 +18,7 @@ glance before adding job #11.
 | `*/30 * * * *` | `cron/voting-reminders` | Notify eligible voters of active proposals |
 | `0 */6 * * *` | `cron/event-reminders` | Notify event registrants ahead of start time |
 | `0 12 * * *` | `cron/community-agent/daily-post` | Each subscribed pod's agent posts daily |
+| `0 15 * * *` | `cron/outcome-reviews` | On a decision's review date, remind its creator and the pod's leaders to post what happened (once; `outcome_checks.reminded_at`) |
 | `0 14 * * *` | `cron/email-digest-daily` | Daily email digest (notification preferences-driven) |
 | `0 14 * * 1` | `cron/email-digest` | Weekly Monday digest |
 | `0 14 * * 0` | `cron/community-agent/weekly-events` | Each agent posts weekly events summary |
